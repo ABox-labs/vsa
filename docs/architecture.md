@@ -23,7 +23,7 @@ src/Kernel/                    src/Architecture/
 
 | Type | Job |
 |---|---|
-| `VsaKernel` | The one entry of an app. `Configure` adds the services of VSA, then `Install` installs the modules |
+| `VsaKernel` | The composition root: the one entry of an app. `Configure` adds the services of VSA, then `Install` installs the modules |
 | `Module` | The base of the class that registers the services of a feature or a plugin |
 | `VsaArchitecture` | The placement and all rules, inline |
 | A concept | The folder name of one part of an app |
