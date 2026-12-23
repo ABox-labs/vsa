@@ -23,11 +23,11 @@ Plugins install before features, so a feature can replace a service.
 
 ## Make an app
 
-1. Make a library project with the wrapper SDK of AppHost and the two packages:
+1. Make a library project with the wrapper SDK of AppHost and the two packages. Replace each `<version>` with the latest version on [nuget.org](https://www.nuget.org/profiles/ABox-labs):
 
    ```xml
    <Project Sdk="Microsoft.NET.Sdk">
-     <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.7" />
+     <Sdk Name="ABox.AppHost.Wrapper" Version="<version>" />
      <PropertyGroup>
        <TargetFramework>net10.0</TargetFramework>
      </PropertyGroup>

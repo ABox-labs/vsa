@@ -2,20 +2,23 @@
 
 This document gives the C# rules that no analyzer enforces: language rules, handlers and methods, reuse and platform use. Read it before you write or change C# code. `.editorconfig` holds the format and style rules.
 
+This is a base file: it is the same in all ABox repositories. Change it only in `ABox-labs/core`.
+
 ## C#
 
 - No comments in C#. Put the information in a name.
 - No tuples. Use a record with names.
 - No `global::`.
 - A property has the name of its type, if one property of that type exists.
-- A type is `internal` until another project needs it.
+- A type is `internal` until another project or an app needs it.
 - One public type in each file. The file has the name of the type.
-- The namespace follows the folder.
+- Types that have one name and different type parameters share a file, for example `Result` and `Result<T>`.
+- The types of one test case can share a file.
+- The namespace follows the folder. An `.editorconfig` in a subfolder gives an exception.
 
 ## Handlers and methods
 
 - A handler reads as a list of steps. Each step is one call.
-- The domain decides. The infrastructure reads files, runs processes and loads assemblies.
 - A method does one step, or calls private methods that name its steps.
 
 ## Reuse

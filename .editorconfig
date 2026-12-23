@@ -1,4 +1,5 @@
-# The native format and style rules of this repository. EnforceCodeStyleInBuild makes the build report them.
+# The format and style rules of all ABox repositories. EnforceCodeStyleInBuild makes the build report them.
+# A base file: change it only in ABox-labs/core (docs/guidelines.md there). Put an exception in the .editorconfig of a subfolder.
 root = true
 
 [*]
@@ -52,7 +53,7 @@ csharp_space_before_open_square_brackets = false
 csharp_space_between_empty_square_brackets = false
 csharp_space_between_square_brackets = false
 csharp_preserve_single_line_statements = false
-csharp_preserve_single_line_blocks = false
+csharp_preserve_single_line_blocks = true
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 
