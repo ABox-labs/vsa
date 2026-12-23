@@ -1,5 +1,5 @@
 {
   "hosts": ["Console"],
-  "setup": "Notes.App.NotesSetup.AddNotes",
+  "setup": "Notes.App.NotesSetup.Install",
   "discovery": { "groupRoot": "Notes.App.Features" }
 }

@@ -1,11 +1,11 @@
 using ABox.Umpire.Definition.Concepts;
 
-namespace ABox.Vsa.Rules.Layers;
+namespace ABox.Vsa.Rules.Concepts;
 
-public sealed class Slice: Concept
+public sealed class SharedDomain: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {
-        conceptOptions.Folder = "Slices";
+        conceptOptions.Folder = "Shared";
     }
 }

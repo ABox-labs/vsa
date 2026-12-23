@@ -1,6 +1,6 @@
 using ABox.Umpire.Definition.Concepts;
 
-namespace ABox.Vsa.Rules.Modules;
+namespace ABox.Vsa.Rules.Concepts;
 
 public sealed class Feature: Concept
 {

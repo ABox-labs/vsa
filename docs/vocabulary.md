@@ -16,7 +16,7 @@ This document gives the one term for each concept of VSA. Read it before you nam
 | App | A library with the VSA structure. AppHost runs it |
 | Kernel | The package `ABox.Vsa`: what an app uses at run time |
 | Architecture | The package `ABox.Vsa.Rules`: the concepts, the placement and the rules that Umpire checks |
-| Concern | One part of VSA, with one folder in the kernel and one in the architecture |
+| Concern | One part of VSA, with one folder in the kernel |
 | Module | A feature or a plugin, and the class that registers its services |
 | Feature | A module with one capability of the app |
 | Plugin | A module that other modules use |

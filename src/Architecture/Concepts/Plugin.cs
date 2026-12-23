@@ -1,11 +1,11 @@
 using ABox.Umpire.Definition.Concepts;
 
-namespace ABox.Vsa.Rules.Layers;
+namespace ABox.Vsa.Rules.Concepts;
 
-public sealed class SharedDomain: Concept
+public sealed class Plugin: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {
-        conceptOptions.Folder = "Shared";
+        conceptOptions.Folder = "Plugins";
     }
 }

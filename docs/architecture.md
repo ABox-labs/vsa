@@ -11,42 +11,37 @@ This document says how the code splits into two sides and into concerns, how pro
 
 A project keeps the name of its package, and each namespace starts with that name.
 
-## Concerns
-
-A concern is one part of VSA. It has one folder in the kernel, and one in the architecture if it has rules:
+## Folders
 
 ```text
-src/Kernel/                           src/Architecture/
-  VsaServiceCollectionExtensions        VsaArchitecture, App
-  Modules/                              Modules/   Feature, Plugin
-  Messages/                             Layers/    Domain, SharedDomain, Infrastructure,
-  Domain/                                          Contracts, Handlers, Slice
+src/Kernel/                    src/Architecture/
+  VsaKernel                      VsaArchitecture
+  Modules/                       Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
+  Domain/                                    Infrastructure, Contracts, Handlers, App
   Infrastructure/
 ```
 
-| File | Job |
+| Type | Job |
 |---|---|
-| `AddVsa` | Calls the `Add<Concern>` method of each concern. It is the one entry of an app |
-| `Add<Concern>` | Registers the services of one concern. It is `internal`, in the folder of the concern |
-| `VsaArchitecture` | Calls the placement and the rules of each concern |
-| `<Concern>Rules`, `<Concern>Placement` | The rules and the folders of one concern |
+| `VsaKernel` | The one entry of an app. `Configure` adds the services of VSA, then `Install` installs the modules |
+| `Module` | The base of the class that registers the services of a feature or a plugin |
+| `VsaArchitecture` | The placement and all rules, inline |
+| A concept | The folder name of one part of an app |
 
-## Folders in a project
-
-- The root has only the entry: the types that an app uses first. All other types go to a concern.
-- `Modules/` in the architecture has the kinds of module. `Layers/` has the folders in a module, and `Slice` is one of them.
-- If concern A uses concern B, B does not use A. `Modules` uses `Layers`, so `Layers` never uses `Modules`.
+- The root of a project has only the entry. All other types go to the folder of their concern.
+- A concern is one part of VSA, for example `Modules` or `Infrastructure`.
+- If concern A uses concern B, B does not use A.
 - The folders of a test project are the concerns of its project.
+- A rule is inline in `VsaArchitecture`. Do not put rules in a static helper class.
+- `Configure`, `DefinePlacement` and `DefineRules` stay `virtual`. A derived class calls `base` to keep the VSA part.
 
 ## Add a concern
 
 1. Make the folder `src/Kernel/<Concern>/` with the public types that an app uses.
-2. If it has services, add `Add<Concern>` and one line in `AddVsa`.
-3. If an app has a folder for it, add the concept to `src/Architecture/` and to the placement.
-4. If it denies a use, add the rule, and break it one time in `tests/fixtures/shop`.
+2. If it has services, add them in `VsaKernel.Configure`.
+3. If an app has a folder for it, add the concept to `src/Architecture/Concepts/`, and one line to `DefinePlacement`.
+4. If it denies a use, add the rule to `DefineRules`, and break it one time in `tests/fixtures/shop`.
 5. Add its row to `docs/app.md`.
-
-A concern does not change the file of another concern. If it must, the split is wrong: examine it first.
 
 ## References and package versions
 
@@ -74,7 +69,8 @@ When you add a project, add its row to `docs/map.md`.
 | New code | Place |
 |---|---|
 | A type that an app uses at run time | The folder of its concern in `src/Kernel/` |
-| A folder or a denied use of an app | The folder of its concern in `src/Architecture/` |
+| A folder of an app | `src/Architecture/Concepts/` and `DefinePlacement` |
+| A denied use | `DefineRules` in `VsaArchitecture` |
 | A message type, a pipeline or the type scan | `ABox-labs/core` |
 | A host, or the start of an app | `ABox-labs/apphost` |
 | A kind of rule that Umpire does not have | `ABox-labs/umpire` |

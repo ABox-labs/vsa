@@ -1,33 +1,38 @@
 using ABox.Umpire.Definition.Architectures;
 using ABox.Umpire.Definition.Placements;
 using ABox.Umpire.Definition.Rules;
-using ABox.Vsa.Rules.Layers;
-using ABox.Vsa.Rules.Modules;
+using ABox.Vsa.Rules.Concepts;
+using static ABox.Umpire.Definition.Placements.Traits.PlacementTraits;
 
 namespace ABox.Vsa.Rules;
 
 public class VsaArchitecture: Architecture
 {
-    protected sealed override void DefinePlacement(Placement placement)
+    protected override void DefinePlacement(Placement placement)
     {
         Placement app = placement.Add<App>();
-        app.AddFeatures();
-        app.AddPlugins();
-        DefineAppPlacement(app);
+
+        Placement feature = app.AddGroup<Feature>(Exclusive);
+        feature.Add<Domain>().Add<SharedDomain>();
+        feature.Add<Infrastructure>();
+        feature.AddGroup<Slice>(Exclusive);
+
+        Placement plugin = app.AddGroup<Plugin>(Exclusive);
+        plugin.Add<Domain>().Add<SharedDomain>();
+        plugin.Add<Infrastructure>();
+        plugin.Add<Contracts>();
+        plugin.Add<Handlers>();
     }
 
-    protected sealed override void DefineRules(RuleBook ruleBook)
+    protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.AddModuleRules();
-        ruleBook.AddLayerRules();
-        DefineAppRules(ruleBook);
-    }
+        ruleBook.For<Feature>().Denies<Feature>().And<Slice>().And<Domain>().And<Infrastructure>().InOther<Feature>();
+        ruleBook.For<Feature>().Denies<Plugin>().And<Domain>().And<Infrastructure>().Under<Plugin>();
+        ruleBook.For<Plugin>().Denies<Plugin>().And<Domain>().And<Infrastructure>().InOther<Plugin>();
+        ruleBook.For<Plugin>().Denies<Feature>().And<Slice>().And<Domain>().And<SharedDomain>().And<Infrastructure>().Under<Feature>();
 
-    protected virtual void DefineAppPlacement(Placement app)
-    {
-    }
-
-    protected virtual void DefineAppRules(RuleBook ruleBook)
-    {
+        ruleBook.For<Domain>().Denies<Infrastructure>().And<Slice>().And<Handlers>();
+        ruleBook.For<SharedDomain>().Denies<Domain>();
+        ruleBook.For<Infrastructure>().Denies<Slice>().And<Handlers>();
     }
 }

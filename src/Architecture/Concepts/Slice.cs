@@ -1,11 +1,11 @@
 using ABox.Umpire.Definition.Concepts;
 
-namespace ABox.Vsa.Rules.Modules;
+namespace ABox.Vsa.Rules.Concepts;
 
-public sealed class Plugin: Concept
+public sealed class Slice: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {
-        conceptOptions.Folder = "Plugins";
+        conceptOptions.Folder = "Slices";
     }
 }

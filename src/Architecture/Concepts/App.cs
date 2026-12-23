@@ -1,6 +1,6 @@
 using ABox.Umpire.Definition.Concepts;
 
-namespace ABox.Vsa.Rules;
+namespace ABox.Vsa.Rules.Concepts;
 
 public sealed class App: Concept
 {

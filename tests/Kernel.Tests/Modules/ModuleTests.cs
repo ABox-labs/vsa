@@ -7,20 +7,20 @@ namespace ABox.Vsa.Tests.Modules;
 public sealed class ModuleTests
 {
     [Test]
-    public void Plugins_install_before_features_and_then_by_name()
+    public void Modules_install_by_name()
     {
         ServiceCollection services = new();
 
-        services.AddVsa(typeof(ModuleTests).Assembly);
+        new VsaKernel().Install(services, typeof(ModuleTests).Assembly);
 
         IEnumerable<string> names = services.Select(service => service.ImplementationInstance).OfType<string>();
-        Assert.That(names, Is.EqualTo(new[] { nameof(ClockPlugin), nameof(BillingModule), nameof(OrdersModule) }));
+        Assert.That(names, Is.EqualTo(new[] { nameof(BillingModule), nameof(OrdersModule) }));
     }
 
     [Test]
     public void Install_stops_on_module_without_empty_constructor()
     {
-        InvalidOperationException? exception = Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddVsa(AssemblyWithBadModule()));
+        InvalidOperationException? exception = Assert.Throws<InvalidOperationException>(() => new VsaKernel().Install(new ServiceCollection(), AssemblyWithBadModule()));
 
         Assert.That(exception?.Message, Is.EqualTo("The module BadModule needs a public constructor with no parameters."));
     }

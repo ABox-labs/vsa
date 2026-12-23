@@ -14,12 +14,12 @@ App/
     Infrastructure/              files, databases, other systems
     Slices/<Slice>/              one operation: command, handler, response
   Plugins/<Plugin>/
-    <Plugin>Plugin.cs            registers the services of the plugin
+    <Plugin>Module.cs            registers the services of the plugin
     Contracts/  Handlers/        what other modules can use
     Domain/  Infrastructure/     private to the plugin
 ```
 
-Plugins install before features, so a feature can replace a service.
+The class of a feature or a plugin derives from `Module`. Modules install in the order of their full names, so do not depend on the order.
 
 ## Make an app
 
@@ -43,7 +43,7 @@ Plugins install before features, so a feature can replace a service.
    ```json
    {
      "hosts": ["Console"],
-     "setup": "Notes.App.NotesSetup.AddNotes",
+     "setup": "Notes.App.NotesSetup.Install",
      "discovery": { "groupRoot": "Notes.App.Features" }
    }
    ```
@@ -51,13 +51,23 @@ Plugins install before features, so a feature can replace a service.
 3. Install VSA in the setup method:
 
    ```csharp
-   public static IServiceCollection AddNotes(this IServiceCollection services)
+   public static void Install(IServiceCollection services)
    {
-       return services.AddVsa(typeof(NotesSetup).Assembly);
+       new VsaKernel().Install(services, typeof(NotesSetup).Assembly);
    }
    ```
 
+   To add services for the full app, derive a class from `VsaKernel` and override `Configure`.
+
 4. Run an operation: `dotnet run -- notebook create-note --text hello`.
+
+## Repositories
+
+`IRepository<T, TId>` keeps its entities in memory if the app registers nothing. `Add` and `Remove` apply at `SaveChangesAsync`. To keep the entities after the app stops, implement `IRepository`, and register it in the module of the feature:
+
+```csharp
+services.AddScoped<IRepository<Note, Guid>, NoteFile>();
+```
 
 ## Messages
 
@@ -81,7 +91,7 @@ Plugins install before features, so a feature can replace a service.
 | Code in | Must not use |
 |---|---|
 | A feature | Another feature, except its `Domain/Shared` |
-| A feature | The `Infrastructure`, the private `Domain` and the plugin class of a plugin |
+| A feature | The `Infrastructure`, the private `Domain` and the module class of a plugin |
 | A plugin | A feature |
 | A plugin | The same private parts of another plugin |
 | `Domain` | `Infrastructure`, `Slices`, `Handlers` |
@@ -92,19 +102,20 @@ A feature or a plugin has no other folders than the ones in the structure.
 
 ## Add rules of your own
 
-Derive a class from `VsaArchitecture`, and put its name in `.umpireconfig`. The VSA rules always stay.
+Derive a class from `VsaArchitecture`, and put its name in `.umpireconfig`. Call `base` to keep the VSA rules.
 
 ```csharp
 public sealed class ShopArchitecture: VsaArchitecture
 {
-    protected override void DefineAppRules(RuleBook ruleBook)
+    protected override void DefineRules(RuleBook ruleBook)
     {
+        base.DefineRules(ruleBook);
         ruleBook.For<Slice>().Denies<Infrastructure>();
     }
 }
 ```
 
-`DefineAppPlacement` adds folders to `App/` in the same way.
+Override `DefinePlacement` in the same way to add or replace folders.
 
 ## Limits
 

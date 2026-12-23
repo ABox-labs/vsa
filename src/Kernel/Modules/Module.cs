@@ -4,9 +4,12 @@ namespace ABox.Vsa.Modules;
 
 public abstract class Module
 {
-    protected internal virtual int Order => 1;
+    public void Install(IServiceCollection services)
+    {
+        Configure(services);
+    }
 
-    protected internal virtual void Configure(IServiceCollection services)
+    protected virtual void Configure(IServiceCollection services)
     {
     }
 }

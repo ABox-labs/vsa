@@ -5,8 +5,8 @@ namespace Notes.App;
 
 public static class NotesSetup
 {
-    public static IServiceCollection AddNotes(this IServiceCollection services)
+    public static void Install(IServiceCollection services)
     {
-        return services.AddVsa(typeof(NotesSetup).Assembly);
+        new VsaKernel().Install(services, typeof(NotesSetup).Assembly);
     }
 }

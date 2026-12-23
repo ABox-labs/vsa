@@ -33,6 +33,8 @@ cat > nuget.config <<XML
 </configuration>
 XML
 export NUGET_PACKAGES="$app/packages"
+# The SDK keeps the path of a restored tool here. A path from an earlier run points to a deleted folder.
+export DOTNET_CLI_HOME="$app/home"
 export VsaVersion="$version"
 dotnet build
 

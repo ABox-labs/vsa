@@ -1,6 +1,6 @@
 using ABox.Umpire.Definition.Concepts;
 
-namespace ABox.Vsa.Rules.Layers;
+namespace ABox.Vsa.Rules.Concepts;
 
 public sealed class Handlers: Concept
 {
