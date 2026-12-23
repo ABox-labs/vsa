@@ -6,13 +6,14 @@ namespace ABox.Vsa.Tests;
 
 public sealed class MessageTests
 {
-    [Test]
-    public void Commands_have_their_own_pipeline()
+    [TestCase(typeof(ICommand<>))]
+    [TestCase(typeof(IEvent))]
+    public void Commands_and_events_have_their_own_pipeline(Type message)
     {
         ServiceCollection services = new();
 
         services.AddVsa(typeof(MessageTests).Assembly);
 
-        Assert.That(services.HasPipeline(typeof(ICommand<>)), Is.True);
+        Assert.That(services.HasPipeline(message), Is.True);
     }
 }

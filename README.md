@@ -4,7 +4,7 @@ Vertical Slice Architecture (VSA) for .NET apps: a small kernel, and the rules t
 
 | Package | Contains |
 |---|---|
-| `ABox.Vsa` | The kernel: modules, commands, entities and repositories |
+| `ABox.Vsa` | The kernel: modules, commands, events, entities and repositories |
 | `ABox.Vsa.Rules` | `VsaArchitecture`: the folders of an app and the uses that they deny |
 
 To make an app, read the [app guide](https://github.com/ABox-labs/vsa/blob/main/docs/app.md). To change this repository, start with `AGENTS.md`.

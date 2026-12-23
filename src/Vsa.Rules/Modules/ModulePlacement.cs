@@ -11,6 +11,7 @@ internal static class ModulePlacement
         Placement feature = app.AddGroup<Feature>(Exclusive);
         feature.Add<Domain>().Add<SharedDomain>();
         feature.Add<Infrastructure>();
+        feature.Add<Contracts>();
         feature.AddGroup<Slice>(Exclusive);
     }
 

@@ -10,9 +10,10 @@ App/
   Features/<Feature>/
     <Feature>Module.cs           registers the services of the feature
     Domain/                      private to the feature
-    Domain/Shared/               other modules can use it
+    Domain/Shared/               other features can use it
+    Contracts/                   the events that other features can handle
     Infrastructure/              files, databases, other systems
-    Slices/<Slice>/              one operation: command, handler, response
+    Slices/<Slice>/              one operation: command, handler, response; or the handler of one event
   Plugins/<Plugin>/
     <Plugin>Plugin.cs            registers the services of the plugin
     Contracts/  Handlers/        what other modules can use
@@ -63,6 +64,26 @@ Plugins install before features, so a feature can replace a service.
 
 - An `ICommand<T>` that has a handler is an operation: each host can call it.
 - An `IMessage<T>` is internal: only code in the app can send it, through `IBus`.
+- An `IEvent` says that something occurred. Zero or more handlers can react to it, and no host can send it.
+
+## Events
+
+A feature puts its events in `Contracts/`. Another feature handles them in a slice of its own:
+
+```csharp
+// Features/Notebook/Contracts/NoteCreated.cs
+public sealed record NoteCreated(Guid Id, string Text): IEvent;
+
+// Features/Notebook/Slices/CreateNote/CreateNoteHandler.cs, after the save
+await bus.Publish(new NoteCreated(note.Id, note.Text), envelope.Cancellation);
+
+// Features/Activity/Slices/LogNoteCreated/NoteCreatedHandler.cs
+public sealed class NoteCreatedHandler(ActivityFile activityFile): Handler<NoteCreated>
+```
+
+- `Publish` waits until each handler ends. The handlers run in the process and the scope of the publisher.
+- If a handler throws, the other handlers run, and the result of `Publish` has the error. The bus writes no log, so read the result if a failure is important.
+- If an event has no handler, the result has the error `message.no_handler`.
 
 ## Check an app
 
@@ -80,12 +101,13 @@ Plugins install before features, so a feature can replace a service.
 
 | Code in | Must not use |
 |---|---|
-| A feature | Another feature, except its `Domain/Shared` |
+| A feature | Another feature, except its `Contracts` and `Domain/Shared` |
 | A feature | The `Infrastructure`, the private `Domain` and the plugin class of a plugin |
 | A plugin | A feature |
 | A plugin | The same private parts of another plugin |
 | `Domain` | `Infrastructure`, `Slices`, `Handlers` |
 | `Domain/Shared` | The other types of `Domain` |
+| `Contracts` | The private `Domain`, `Infrastructure`, `Slices`, `Handlers` |
 | `Infrastructure` | `Slices`, `Handlers` |
 
 A feature or a plugin has no other folders than the ones in the structure.
