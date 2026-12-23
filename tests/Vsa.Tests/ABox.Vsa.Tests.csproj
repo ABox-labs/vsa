@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Vsa/ABox.Vsa.csproj" />
+  </ItemGroup>
+</Project>

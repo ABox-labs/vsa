@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- An app that breaks each rule one time. findings.txt has the expected findings. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Vsa.Rules/ABox.Vsa.Rules.csproj" ExcludeAssets="runtime" PrivateAssets="all" Private="false" />
+  </ItemGroup>
+</Project>

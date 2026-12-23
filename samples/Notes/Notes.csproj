@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The build writes the app that runs this library (apphost.json). The library has no reference to AppHost. -->
+  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.7" />
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Vsa/ABox.Vsa.csproj" />
+    <!-- Only the umpire tool uses the rules, so they stay out of the output. -->
+    <ProjectReference Include="../../src/Vsa.Rules/ABox.Vsa.Rules.csproj" ExcludeAssets="runtime" PrivateAssets="all" Private="false" />
+  </ItemGroup>
+</Project>

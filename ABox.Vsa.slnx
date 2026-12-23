@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Notes/Notes.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Vsa.Rules/ABox.Vsa.Rules.csproj" />
+    <Project Path="src/Vsa/ABox.Vsa.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vsa.Rules.Tests/ABox.Vsa.Rules.Tests.csproj" />
+    <Project Path="tests/Vsa.Tests/ABox.Vsa.Tests.csproj" />
+  </Folder>
+</Solution>
