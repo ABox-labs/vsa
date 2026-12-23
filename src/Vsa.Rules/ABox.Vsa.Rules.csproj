@@ -3,6 +3,6 @@
     <Description>The rules of Vertical Slice Architecture for the umpire tool.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Umpire" Version="0.1.0-preview.5" />
+    <PackageReference Include="ABox.Umpire" Version="0.1.0-preview.6" />
   </ItemGroup>
 </Project>

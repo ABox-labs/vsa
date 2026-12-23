@@ -2,8 +2,8 @@
   "version": 1,
   "isRoot": true,
   "tools": {
-    "umpire.host": {
-      "version": "0.1.0-preview.5",
+    "abox.umpire.host": {
+      "version": "0.1.0-preview.6",
       "commands": ["umpire"],
       "rollForward": false
     }

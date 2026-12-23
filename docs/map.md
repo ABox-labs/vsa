@@ -5,7 +5,7 @@ This document lists the projects of this repository. Read it to find a project, 
 | Folder | Reason | References | Package |
 |---|---|---|---|
 | `src/Vsa/` | Installed separately | `ABox.Messages` | `ABox.Vsa` |
-| `src/Vsa.Rules/` | Keeps a dependency out: Umpire | `Umpire` | `ABox.Vsa.Rules` |
+| `src/Vsa.Rules/` | Keeps a dependency out: Umpire | `ABox.Umpire` | `ABox.Vsa.Rules` |
 | `samples/Notes/` | Shows one app | Both projects | None |
 | `tests/Vsa.Tests/` | Tests of `ABox.Vsa` | `ABox.Vsa` | None |
 | `tests/Vsa.Rules.Tests/` | Tests of `ABox.Vsa.Rules` | `ABox.Vsa.Rules` | None |
