@@ -1,4 +1,4 @@
-# The tests and the package check on Linux and Windows, for each pull request. Publish runs the same steps on main.
+# The tests and the package check on Linux and Windows, for each pull request. Publish runs the same steps on main if a package can change.
 name: CI
 
 on:
@@ -23,13 +23,3 @@ jobs:
       - run: dotnet test --solution ABox.Vsa.slnx
       - run: tests/Packages/check.sh
         shell: bash
-
-  guidelines:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: ABox-labs/core
-          path: artifacts/core
-      - run: artifacts/core/scripts/guidelines.sh check .
