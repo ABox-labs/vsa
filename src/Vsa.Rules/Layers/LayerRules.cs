@@ -9,6 +9,7 @@ internal static class LayerRules
     {
         ruleBook.For<Domain>().Denies<Infrastructure>().And<Slice>().And<Handlers>();
         ruleBook.For<SharedDomain>().Denies<Domain>();
+        ruleBook.For<Contracts>().Denies<Domain>().And<Infrastructure>().And<Slice>().And<Handlers>();
         ruleBook.For<Infrastructure>().Denies<Slice>().And<Handlers>();
     }
 }

@@ -39,6 +39,8 @@ dotnet build
 dotnet run --no-build -- notebook create-note --text hello
 output=$(dotnet run --no-build -- notebook list-notes)
 [[ "$output" == *hello* ]] || fail "The app did not list its note: $output"
+output=$(dotnet run --no-build -- activity list-activity)
+[[ "$output" == *"Created: hello"* ]] || fail "The event did not reach the other feature: $output"
 
 leaked=$(find bin obj/host -name 'ABox.Umpire.dll' -o -name 'ABox.Vsa.Rules.dll')
 [ -z "$leaked" ] || fail "The rules are in the output of the app: $leaked"

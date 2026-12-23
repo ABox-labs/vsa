@@ -1,11 +1,12 @@
 using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
 using ABox.Vsa.Infrastructure;
+using Notes.App.Features.Notebook.Contracts;
 using Notes.App.Features.Notebook.Domain;
 
 namespace Notes.App.Features.Notebook.Slices.CreateNote;
 
-public sealed class CreateNoteHandler(IRepository<Note, Guid> notes): Handler<CreateNoteCommand, CreateNoteResponse>
+public sealed class CreateNoteHandler(IRepository<Note, Guid> notes, IBus bus): Handler<CreateNoteCommand, CreateNoteResponse>
 {
     public override async Task<Result<CreateNoteResponse>> HandleAsync(IEnvelope<CreateNoteCommand> envelope)
     {
@@ -16,6 +17,7 @@ public sealed class CreateNoteHandler(IRepository<Note, Guid> notes): Handler<Cr
         Note note = new Note(Guid.NewGuid(), envelope.Message.Text);
         notes.Add(note);
         await notes.SaveChangesAsync(envelope.Cancellation);
+        await bus.Publish(new NoteCreated(note.Id, note.Text), envelope.Cancellation);
         return new CreateNoteResponse(note.Id);
     }
 }
