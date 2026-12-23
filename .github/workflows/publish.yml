@@ -1,0 +1,68 @@
+# Packs the packages with one version and pushes them to nuget.org.
+# Each push to main publishes the next preview: the highest v<base>-preview.<n> tag plus one. <base> is the
+# Version of src/Directory.Build.props. The workflow pushes the tag before the packages, so a failed run does
+# not give the same number to a different commit. A rerun of the same commit uses its tag again.
+# Push a tag v<version> to publish that version by hand.
+# nuget.org trusts this file through a Trusted Publishing policy, so there is no stored key. The policy has the
+# repository and the name of this file. NUGET_USER is the nuget.org profile that made the policy.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test --solution ABox.Vsa.slnx
+
+      - name: Get the version from the tag
+        if: github.ref_type == 'tag'
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Get the preview version of the commit
+        if: github.ref_type == 'branch'
+        run: |
+          base=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' src/Directory.Build.props)
+          tag=$(git tag --points-at HEAD --list "v$base-preview.*" | sort -V | tail -1)
+          if [ -z "$tag" ]; then
+            last=$(git tag --list "v$base-preview.*" | sed 's|.*\.||' | sort -n | tail -1)
+            tag="v$base-preview.$(( ${last:-0} + 1 ))"
+            git tag "$tag"
+            git push origin "$tag"
+          fi
+          echo "VERSION=${tag#v}" >> "$GITHUB_ENV"
+
+      - name: Pack and check the packages
+        run: tests/Packages/check.sh "$VERSION"
+
+      - name: Get a temporary key from nuget.org
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: >
+          dotnet nuget push "artifacts/feed/*.nupkg"
+          --source "https://api.nuget.org/v3/index.json"
+          --api-key "$NUGET_API_KEY"
+          --skip-duplicate

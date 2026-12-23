@@ -47,7 +47,7 @@ dotnet tool restore
 dotnet umpire validate || fail "The rules refuse the sample."
 
 # The domain must not use the infrastructure.
-sed -i 's/public string Text { get; }/public string Text { get; }\n    public Infrastructure.NoteFile? File => null;/' App/Features/Notebook/Domain/Note.cs
+echo 'public sealed record Broken(Notes.App.Features.Notebook.Infrastructure.NoteFile NoteFile);' > App/Features/Notebook/Domain/Broken.cs
 code=0
 output=$(dotnet umpire validate) || code=$?
 [ "$code" = 1 ] && [[ "$output" == *UMP001* ]] || fail "The rules did not find the broken use. Exit code $code: $output"

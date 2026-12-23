@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- An app with its own rule. The VSA rules must also apply. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Vsa.Rules/ABox.Vsa.Rules.csproj" />
+  </ItemGroup>
+</Project>
