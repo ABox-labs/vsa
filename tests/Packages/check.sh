@@ -40,7 +40,7 @@ dotnet run --no-build -- notebook create-note --text hello
 output=$(dotnet run --no-build -- notebook list-notes)
 [[ "$output" == *hello* ]] || fail "The app did not list its note: $output"
 
-leaked=$(find bin obj/host -name 'Umpire.dll' -o -name 'ABox.Vsa.Rules.dll')
+leaked=$(find bin obj/host -name 'ABox.Umpire.dll' -o -name 'ABox.Vsa.Rules.dll')
 [ -z "$leaked" ] || fail "The rules are in the output of the app: $leaked"
 
 dotnet tool restore

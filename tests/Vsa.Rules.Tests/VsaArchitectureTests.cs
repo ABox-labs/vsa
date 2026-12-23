@@ -2,9 +2,9 @@ using System.Reflection;
 using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
 using ABox.TypeScan;
+using ABox.Umpire.App.Features.Validation.Domain.Shared;
+using ABox.Umpire.App.Features.Validation.Slices.Validate;
 using Microsoft.Extensions.DependencyInjection;
-using Umpire.App.Features.Validation.Domain.Shared;
-using Umpire.App.Features.Validation.Slices.Validate;
 
 namespace ABox.Vsa.Rules.Tests;
 
@@ -37,7 +37,7 @@ public sealed class VsaArchitectureTests
     private static async Task<Report> ValidateAsync(string folder)
     {
         ServiceCollection services = new();
-        services.AddTypeScan(new TypeScope([typeof(ValidateCommand).Assembly], ["Umpire"], []));
+        services.AddTypeScan(new TypeScope([typeof(ValidateCommand).Assembly], ["ABox.Umpire"], []));
         services.AddBus();
         await using ServiceProvider serviceProvider = services.BuildServiceProvider();
         await using AsyncServiceScope asyncServiceScope = serviceProvider.CreateAsyncScope();

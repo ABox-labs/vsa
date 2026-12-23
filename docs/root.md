@@ -65,8 +65,8 @@ Each file in the root folder has an entry in this document. A file with no entry
 ### `.config/dotnet-tools.json`
 
 - **Why:** `dotnet tool restore` reads it. It gives each person and CI the same version of the `umpire` tool.
-- **Tradeoff:** The tests use the `Umpire` package, so the version is in two places.
-- **Maintain:** Keep it the same as the `Umpire` version in `src/Vsa.Rules/ABox.Vsa.Rules.csproj`.
+- **Tradeoff:** The tests use the `ABox.Umpire` package, so the version is in two places.
+- **Maintain:** Keep it the same as the `ABox.Umpire` version in `src/Vsa.Rules/ABox.Vsa.Rules.csproj`.
 
 ### `Directory.Build.props`
 

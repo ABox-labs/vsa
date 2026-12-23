@@ -1,8 +1,8 @@
+using ABox.Umpire.Definition.Architectures;
+using ABox.Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Rules;
 using ABox.Vsa.Rules.Layers;
 using ABox.Vsa.Rules.Modules;
-using Umpire.Definition.Architectures;
-using Umpire.Definition.Placements;
-using Umpire.Definition.Rules;
 
 namespace ABox.Vsa.Rules;
 

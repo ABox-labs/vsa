@@ -1,6 +1,6 @@
+using ABox.Umpire.Definition.Placements;
 using ABox.Vsa.Rules.Layers;
-using Umpire.Definition.Placements;
-using static Umpire.Definition.Placements.Traits.PlacementTraits;
+using static ABox.Umpire.Definition.Placements.Traits.PlacementTraits;
 
 namespace ABox.Vsa.Rules.Modules;
 

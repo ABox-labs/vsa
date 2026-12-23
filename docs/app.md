@@ -73,7 +73,7 @@ Plugins install before features, so a feature can replace a service.
    umpire.architecture = VsaArchitecture
    ```
 
-2. Install the tool in the repository: `dotnet new tool-manifest`, then `dotnet tool install Umpire.Host --prerelease`.
+2. Install the tool in the repository: `dotnet new tool-manifest`, then `dotnet tool install ABox.Umpire.Host --prerelease`.
 3. Run `dotnet umpire validate`. The exit code is 1 if there is a finding.
 
 ## Rules
