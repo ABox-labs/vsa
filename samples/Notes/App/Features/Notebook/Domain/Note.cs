@@ -10,8 +10,5 @@ public sealed class Note: Entity<Guid>
         Text = text;
     }
 
-    public string Text
-    {
-        get;
-    }
+    public string Text { get; }
 }

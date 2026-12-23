@@ -4,8 +4,5 @@ namespace Shop.App.Features.Cart.Infrastructure;
 
 public sealed class CartStore
 {
-    public ClearCartCommand? Last
-    {
-        get; set;
-    }
+    public ClearCartCommand? Last { get; set; }
 }

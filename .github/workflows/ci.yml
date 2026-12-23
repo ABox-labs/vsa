@@ -23,3 +23,13 @@ jobs:
       - run: dotnet test --solution ABox.Vsa.slnx
       - run: tests/Packages/check.sh
         shell: bash
+
+  guidelines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ABox-labs/core
+          path: artifacts/core
+      - run: artifacts/core/scripts/guidelines.sh check .

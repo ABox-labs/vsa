@@ -42,7 +42,7 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 - **Why:** The IDE and the build read the format and style rules only from this file. `root = true` stops a search above the repository.
 - **Tradeoff:** It is long, and one file holds all rules. A subfolder file can change rules for its folder, but each one makes the rules harder to find.
-- **Maintain:** Change a rule in its own PR. Give the reason of each `none` or severity change in the PR text.
+- **Maintain:** It is a base file, the same in all ABox repositories. Follow [docs/guidelines.md](https://github.com/ABox-labs/core/blob/main/docs/guidelines.md) of `ABox-labs/core`.
 
 ### `.gitignore`
 
