@@ -1,5 +1,4 @@
 using ABox.Umpire.Definition.Rules;
-using ABox.Vsa.Rules.Modules;
 
 namespace ABox.Vsa.Rules.Layers;
 

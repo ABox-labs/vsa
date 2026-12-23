@@ -2,7 +2,7 @@ using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.Vsa.Tests;
+namespace ABox.Vsa.Tests.Messages;
 
 public sealed class MessageTests
 {

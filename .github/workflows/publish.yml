@@ -12,7 +12,7 @@ on:
     branches: [main]
     tags: ['v*']
     # GitHub does not apply this filter to tags.
-    paths: ['src/**', '!src/**/.editorconfig', 'Directory.Build.props', 'global.json', 'tests/Packages/check.sh']
+    paths: ['src/**', '!src/**/.editorconfig', 'Directory.Build.props', 'Directory.Packages.props', 'global.json', 'tests/Packages/check.sh']
 
 permissions:
   contents: write

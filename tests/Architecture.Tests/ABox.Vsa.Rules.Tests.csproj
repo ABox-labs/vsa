@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../../src/Vsa.Rules/ABox.Vsa.Rules.csproj" />
+    <ProjectReference Include="../../src/Architecture/ABox.Vsa.Rules.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

@@ -1,9 +1,8 @@
 using System.Reflection;
 using System.Reflection.Emit;
-using ABox.Vsa.Tests.Modules;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ABox.Vsa.Tests;
+namespace ABox.Vsa.Tests.Modules;
 
 public sealed class ModuleTests
 {
