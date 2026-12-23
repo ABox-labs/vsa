@@ -1,5 +1,5 @@
-namespace Notes.App.Features.Notebook.Slices.CreateNote;
-
 using ABox.Messages.Contracts;
 
-public sealed record CreateNoteResponse(Guid Id) : IResponse;
+namespace Notes.App.Features.Notebook.Slices.CreateNote;
+
+public sealed record CreateNoteResponse(Guid Id): IResponse;

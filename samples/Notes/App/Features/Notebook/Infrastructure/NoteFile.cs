@@ -1,25 +1,39 @@
-namespace Notes.App.Features.Notebook.Infrastructure;
-
 using System.Text.Json;
-using ABox.Vsa;
+using ABox.Vsa.Infrastructure;
 using Notes.App.Features.Notebook.Domain;
 
-// Keeps the notes in the file notes.json of the current folder.
-public sealed class NoteFile : IRepository<Note, Guid> {
-    const string Path = "notes.json";
+namespace Notes.App.Features.Notebook.Infrastructure;
 
-    List<Note>? notes;
+public sealed class NoteFile: IRepository<Note, Guid>
+{
+    private const string Path = "notes.json";
 
-    List<Note> Notes => notes ??= File.Exists(Path) ? JsonSerializer.Deserialize<List<Note>>(File.ReadAllText(Path))! : [];
+    private List<Note>? notes;
 
-    public Task<Note?> GetAsync(Guid id, CancellationToken ct) => Task.FromResult(Notes.Find(note => note.Id == id));
+    private List<Note> Notes => notes ??= File.Exists(Path) ? JsonSerializer.Deserialize<List<Note>>(File.ReadAllText(Path))! : [];
 
-    public Task<IReadOnlyList<Note>> ListAsync(Func<Note, bool> where, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<Note>>([.. Notes.Where(where)]);
+    public Task<Note?> GetAsync(Guid id, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(Notes.Find(note => note.Id == id));
+    }
 
-    public void Add(Note entity) => Notes.Add(entity);
+    public Task<IReadOnlyList<Note>> ListAsync(Func<Note, bool> where, CancellationToken cancellationToken)
+    {
+        return Task.FromResult<IReadOnlyList<Note>>([.. Notes.Where(where)]);
+    }
 
-    public void Remove(Note entity) => Notes.Remove(entity);
+    public void Add(Note entity)
+    {
+        Notes.Add(entity);
+    }
 
-    public Task SaveChangesAsync(CancellationToken ct) => File.WriteAllTextAsync(Path, JsonSerializer.Serialize(Notes), ct);
+    public void Remove(Note entity)
+    {
+        Notes.Remove(entity);
+    }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken)
+    {
+        return File.WriteAllTextAsync(Path, JsonSerializer.Serialize(Notes), cancellationToken);
+    }
 }

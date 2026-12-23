@@ -1,30 +1,37 @@
-# ABox VSA
+# AGENTS.md
 
-Read `README.md` for the structure of an app, the rules, the build and the tests.
+ABox VSA gives .NET apps a Vertical Slice Architecture: a kernel that apps run, and the rules that Umpire checks. Messages are in `ABox-labs/core`, hosting is in `ABox-labs/apphost`, and the rule engine is in `ABox-labs/umpire`.
 
-## Rules
+## This file
 
-- `ABox.Vsa` references only the packages of `ABox-labs/core`. Do not reference AppHost or Umpire from it.
-- `ABox.Vsa.Rules` references only Umpire. An app must not ship it.
-- Keep `netstandard2.0` as the only target of `ABox.Vsa`. Unity needs it.
-- Put hosting in `ABox-labs/apphost`, messages in `ABox-labs/core` and the rule engine in `ABox-labs/umpire`. Do not copy their code.
-- For each rule of `VsaArchitecture`, `tests/Fixtures/Shop` breaks it one time and has a permitted use near it.
-- `samples/Notes` has no findings, and each of its types has a place.
-- In a namespace that starts with `ABox.`, put the `using` after the namespace line.
+Each section is one subject. It says what you can look for and which document has it. To add a section or a line, read [docs/agents.md](docs/agents.md).
 
-## Layout
+## Root folder
 
-| Path | Content |
-|---|---|
-| `src/Vsa/` | Package `ABox.Vsa`: the kernel |
-| `src/Vsa.Rules/` | Package `ABox.Vsa.Rules`: the architecture and its concepts |
-| `samples/Notes/` | An app with one feature |
-| `tests/<Name>.Tests/` | NUnit tests of one package |
-| `tests/Fixtures/Shop/` | An app that breaks each rule, and `findings.txt` |
-| `tests/Packages/` | The sample with only the packages |
+If you look for why a root file exists, or how to add, change or remove one, read [docs/root.md](docs/root.md).
 
-## Before you report a change
+## Architecture
 
-1. Run `dotnet test --solution ABox.Vsa.slnx`.
-2. If you changed a project, a package or a rule, run `tests/Packages/check.sh`.
-3. If you changed a rule, change `findings.txt` and the table in `README.md`.
+If you look for the concerns, the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
+If you look for the list of projects, read [docs/map.md](docs/map.md).
+
+## Apps
+
+If you look for the structure of an app, its rules, or how to make and check one, read [docs/app.md](docs/app.md).
+
+## Code
+
+If you look for the format and style rules, read [.editorconfig](.editorconfig).
+If you look for the C# rules, how to reuse code, or how to use the platform, read [docs/code.md](docs/code.md).
+
+## Tests
+
+If you look for where tests go, the test rules, or when to run the tests, read [docs/testing.md](docs/testing.md).
+
+## Vocabulary
+
+If you look for the term of a concept, or the name to give a type, project or folder, read [docs/vocabulary.md](docs/vocabulary.md).
+
+## Docs
+
+If you look for how to change this file, or how to add or change a document, read [docs/agents.md](docs/agents.md).
