@@ -84,7 +84,8 @@ services.AddScoped<IRepository<Note, Guid>, NoteFile>();
    ```
 
 2. Install the tool in the repository: `dotnet new tool-manifest`, then `dotnet tool install ABox.Umpire.Host --prerelease`.
-3. Run `dotnet umpire validate`. The exit code is 1 if there is a finding.
+3. If the app is not in the folder `App/`, add its folder: `umpire.architecture.root = Source`.
+4. Run `dotnet umpire validate`. The exit code is 1 if there is a finding.
 
 ## Rules
 

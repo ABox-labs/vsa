@@ -17,7 +17,7 @@ A project keeps the name of its package, and each namespace starts with that nam
 src/Kernel/                    src/Architecture/
   VsaKernel                      VsaArchitecture
   Modules/                       Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
-  Domain/                                    Infrastructure, Contracts, Handlers, App
+  Domain/                                    Infrastructure, Contracts, Handlers
   Infrastructure/
 ```
 
@@ -33,6 +33,7 @@ src/Kernel/                    src/Architecture/
 - If concern A uses concern B, B does not use A.
 - The folders of a test project are the concerns of its project.
 - A rule is inline in `VsaArchitecture`. Do not put rules in a static helper class.
+- The root of an app is an option, not a concept. `VsaArchitecture` gives the default `App`.
 - `Configure`, `DefinePlacement` and `DefineRules` stay `virtual`. A derived class calls `base` to keep the VSA part.
 
 ## Add a concern
