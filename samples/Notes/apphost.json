@@ -1,4 +1,3 @@
 {
-  "hosts": ["Console"],
-  "discovery": { "groupRoot": "Notes.App.Features" }
+  "hosts": ["Console"]
 }

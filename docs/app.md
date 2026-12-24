@@ -37,12 +37,11 @@ A feature or a plugin registers its services in an `Installer` of [`ABox.Composi
    </Project>
    ```
 
-2. Add `apphost.json`. `groupRoot` makes the feature the group of each operation:
+2. Add `apphost.json`:
 
    ```json
    {
-     "hosts": ["Console"],
-     "discovery": { "groupRoot": "Notes.App.Features" }
+     "hosts": ["Console"]
    }
    ```
 
@@ -62,8 +61,6 @@ A feature or a plugin registers its services in an `Installer` of [`ABox.Composi
 
 4. Run an operation: `dotnet run -- notebook create-note --text hello`.
 
-AppHost must be later than `0.1.0-preview.8`. That version and the versions before it cannot load the messages of VSA.
-
 ## Run an app without AppHost
 
 Use the composition root and a bridge, for example from `ABox.Composition.Microsoft`:
@@ -78,8 +75,6 @@ await using OwnedScope scope = root.CreateChild();
 Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>().Send(new ListNotesCommand());
 ```
 
-`tests/Packages/Program.cs` is the full example.
-
 ## Repositories
 
 `IRepository<T, TId>` keeps its entities in memory if the app registers nothing. `Add` and `Remove` apply at `SaveChangesAsync`. To keep the entities after the app stops, implement `IRepository`, and register it in the installer of the feature.
@@ -88,7 +83,16 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
 
 - A record that derives from `Command<T>` and has a handler is an operation: each host can call it.
 - A record that derives from `Message` or `Message<T>` is internal: only code in the app can send it, through `IBus`.
-- The key of a message comes from its last folder and its name, for example `create-note/create-note`. If two features have a slice with the same name, override `Key` in one command.
+- The key of a command is its name on each host. Give it the feature and the slice:
+
+  ```csharp
+  public sealed record CreateNoteCommand(string Text): Command<CreateNoteResponse>
+  {
+      public override string Key => "notebook/create-note";
+  }
+  ```
+
+  If a command has no `Key`, its group is the slice folder: `create-note/create-note`. Two equal keys stop the start of the app.
 
 ## Check an app
 
