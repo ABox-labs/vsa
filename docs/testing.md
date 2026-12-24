@@ -22,4 +22,4 @@ This document says how to write a test and how to run the tests. Read it before 
 
 - Run the tests of the projects that you changed.
 - Before a merge to `main`, run the full test set one time: `dotnet test --solution ABox.Vsa.slnx`.
-- If you changed a project, a package or a rule, run `tests/Packages/check.sh`. It runs the sample with only the packages and `tests/Packages/Program.cs`, without AppHost.
+- If you changed a project, a package or a rule, run `tests/Packages/check.sh`. It runs the sample with only the packages.

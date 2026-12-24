@@ -1,6 +1,7 @@
 using System.Reflection;
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages;
+using ABox.Messages.Bus;
+using ABox.Messages.Envelopes.Results;
 using ABox.TypeScan;
 using ABox.Umpire.Validation;
 using ABox.Umpire.Validation.Validate;
@@ -41,7 +42,7 @@ public sealed class VsaArchitectureTests
         services.AddBus();
         await using ServiceProvider serviceProvider = services.BuildServiceProvider();
         await using AsyncServiceScope asyncServiceScope = serviceProvider.CreateAsyncScope();
-        Result<Report> result = await asyncServiceScope.ServiceProvider.GetRequiredService<IBus>().Publish(new ValidateCommand(folder));
+        Result<Report> result = await asyncServiceScope.ServiceProvider.GetRequiredService<IBus>().Send(new ValidateCommand(folder));
         return result.Value;
     }
 

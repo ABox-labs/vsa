@@ -1,13 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The sample Notes outside this repository: it knows only the packages. check.sh gives VsaVersion. -->
+  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.9" />
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ABox.Composition.Microsoft" Version="0.1.0-preview.7" />
     <PackageReference Include="ABox.Vsa" Version="[$(VsaVersion)]" />
     <PackageReference Include="ABox.Vsa.Rules" Version="[$(VsaVersion)]" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
