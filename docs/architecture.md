@@ -17,7 +17,7 @@ A project keeps the name of its package, and each namespace starts with that nam
 src/Kernel/                    src/Architecture/
   VsaKernel                      VsaArchitecture
   Modules/                       Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
-  Domain/                                    Infrastructure, Contracts, Handlers, App
+  Domain/                                    Infrastructure, Contracts, Handlers
   Infrastructure/
 ```
 

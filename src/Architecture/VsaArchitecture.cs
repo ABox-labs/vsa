@@ -1,23 +1,27 @@
-using ABox.Umpire.Definition.Architectures;
-using ABox.Umpire.Definition.Placements;
-using ABox.Umpire.Definition.Rules;
+using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Relations.Steps;
+using ABox.Umpire.Architectures.Rules;
 using ABox.Vsa.Rules.Concepts;
-using static ABox.Umpire.Definition.Placements.Traits.PlacementTraits;
+using static ABox.Umpire.Architectures.Placements.Descriptors.PlaceDescriptors;
 
 namespace ABox.Vsa.Rules;
 
 public class VsaArchitecture: Architecture
 {
+    protected override void Configure(ArchitectureOptions architectureOptions)
+    {
+        architectureOptions.Root ??= "App";
+    }
+
     protected override void DefinePlacement(Placement placement)
     {
-        Placement app = placement.Add<App>();
-
-        Placement feature = app.AddGroup<Feature>(Exclusive);
+        Placement feature = placement.AddGroup<Feature>(Exclusive);
         feature.Add<Domain>().Add<SharedDomain>();
         feature.Add<Infrastructure>();
         feature.AddGroup<Slice>(Exclusive);
 
-        Placement plugin = app.AddGroup<Plugin>(Exclusive);
+        Placement plugin = placement.AddGroup<Plugin>(Exclusive);
         plugin.Add<Domain>().Add<SharedDomain>();
         plugin.Add<Infrastructure>();
         plugin.Add<Contracts>();

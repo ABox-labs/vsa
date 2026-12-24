@@ -2,8 +2,8 @@ using System.Reflection;
 using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
 using ABox.TypeScan;
-using ABox.Umpire.App.Features.Validation.Domain.Shared;
-using ABox.Umpire.App.Features.Validation.Slices.Validate;
+using ABox.Umpire.Validation;
+using ABox.Umpire.Validation.Validate;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Vsa.Rules.Tests;
@@ -23,14 +23,14 @@ public sealed class VsaArchitectureTests
     }
 
     [Test]
-    public async Task Sample_has_no_findings_and_each_type_has_a_place()
+    public async Task Sample_has_no_findings_and_only_its_setup_has_no_place()
     {
         Report report = await ValidateAsync(FullPath("samples/Notes"));
 
         using(Assert.EnterMultipleScope())
         {
             Assert.That(report.Findings, Is.Empty);
-            Assert.That(report.Summary, Does.Contain("Types with no concept: 0."));
+            Assert.That(report.Summary, Does.Contain("Types with no concept: 1."));
         }
     }
 
