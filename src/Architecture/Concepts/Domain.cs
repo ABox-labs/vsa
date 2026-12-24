@@ -1,4 +1,4 @@
-using ABox.Umpire.Definition.Concepts;
+using ABox.Umpire.Architectures;
 
 namespace ABox.Vsa.Rules.Concepts;
 

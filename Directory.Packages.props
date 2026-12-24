@@ -6,7 +6,7 @@
   <ItemGroup>
     <PackageVersion Include="ABox.Messages" Version="0.1.0-preview.3" />
     <!-- Keep it the same as ABox.Umpire.Host in .config/dotnet-tools.json. -->
-    <PackageVersion Include="ABox.Umpire" Version="0.1.0-preview.6" />
+    <PackageVersion Include="ABox.Umpire" Version="0.1.0-preview.8" />
   </ItemGroup>
   <!-- The tests. -->
   <ItemGroup>
