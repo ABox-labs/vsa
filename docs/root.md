@@ -66,13 +66,19 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 - **Why:** `dotnet tool restore` reads it. It gives each person and CI the same version of the `umpire` tool.
 - **Tradeoff:** The tests use the `ABox.Umpire` package, so the version is in two places.
-- **Maintain:** Keep it the same as the `ABox.Umpire` version in `src/Vsa.Rules/ABox.Vsa.Rules.csproj`.
+- **Maintain:** Keep it the same as the `ABox.Umpire` version in `Directory.Packages.props`.
 
 ### `Directory.Build.props`
 
 - **Why:** MSBuild imports it into each project below the root. It holds the target framework, nullable, the output folder `artifacts/` and the build checks.
 - **Tradeoff:** A setting here applies to each project, also the test apps. A project that needs another value sets it in its own `.csproj`.
 - **Maintain:** Add only a setting that each project needs. Warnings are errors, and the build enforces the style rules of `.editorconfig`.
+
+### `Directory.Packages.props`
+
+- **Why:** NuGet reads the package versions from it, so each package has one version in all projects.
+- **Tradeoff:** A project file does not show the version of its packages. The versions of the MSBuild SDKs stay in the project files, because NuGet does not read them from here.
+- **Maintain:** Change a version only when the code needs it. Keep `ABox.Umpire` the same as the tool in `.config/dotnet-tools.json`.
 
 ### `ABox.Vsa.slnx`
 

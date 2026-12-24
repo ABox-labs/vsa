@@ -15,6 +15,10 @@ If you look for why a root file exists, or how to add, change or remove one, rea
 If you look for the concerns, the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
 If you look for the list of projects, read [docs/map.md](docs/map.md).
 
+## Release
+
+If you look for how a version is published, read [docs/release.md](docs/release.md).
+
 ## Apps
 
 If you look for the structure of an app, its rules, or how to make and check one, read [docs/app.md](docs/app.md).

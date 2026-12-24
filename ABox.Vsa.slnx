@@ -3,11 +3,11 @@
     <Project Path="samples/Notes/Notes.csproj" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/Vsa.Rules/ABox.Vsa.Rules.csproj" />
-    <Project Path="src/Vsa/ABox.Vsa.csproj" />
+    <Project Path="src/Architecture/ABox.Vsa.Rules.csproj" />
+    <Project Path="src/Kernel/ABox.Vsa.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Vsa.Rules.Tests/ABox.Vsa.Rules.Tests.csproj" />
-    <Project Path="tests/Vsa.Tests/ABox.Vsa.Tests.csproj" />
+    <Project Path="tests/Architecture.Tests/ABox.Vsa.Rules.Tests.csproj" />
+    <Project Path="tests/Kernel.Tests/ABox.Vsa.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <!-- The ABox packages that the kernel and the architecture use. -->
+  <ItemGroup>
+    <PackageVersion Include="ABox.Messages" Version="0.1.0-preview.3" />
+    <!-- Keep it the same as ABox.Umpire.Host in .config/dotnet-tools.json. -->
+    <PackageVersion Include="ABox.Umpire" Version="0.1.0-preview.8" />
+  </ItemGroup>
+  <!-- The tests. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageVersion Include="NUnit" Version="4.6.1" />
+    <PackageVersion Include="NUnit.Analyzers" Version="4.15.0" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="6.3.1" />
+  </ItemGroup>
+</Project>

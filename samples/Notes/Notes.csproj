@@ -5,8 +5,8 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Vsa/ABox.Vsa.csproj" />
+    <ProjectReference Include="../../src/Kernel/ABox.Vsa.csproj" />
     <!-- Only the umpire tool uses the rules, so they stay out of the output. -->
-    <ProjectReference Include="../../src/Vsa.Rules/ABox.Vsa.Rules.csproj" ExcludeAssets="runtime" PrivateAssets="all" Private="false" />
+    <ProjectReference Include="../../src/Architecture/ABox.Vsa.Rules.csproj" ExcludeAssets="runtime" PrivateAssets="all" Private="false" />
   </ItemGroup>
 </Project>

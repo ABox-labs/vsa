@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The rules of Vertical Slice Architecture for the umpire tool.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ABox.Umpire" />
+  </ItemGroup>
+</Project>
