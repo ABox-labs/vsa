@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="ABox.Composition.Microsoft" />
     <ProjectReference Include="../../src/Kernel/ABox.Vsa.csproj" />
   </ItemGroup>
 </Project>

@@ -23,14 +23,14 @@ public sealed class VsaArchitectureTests
     }
 
     [Test]
-    public async Task Sample_has_no_findings_and_only_the_setup_has_no_concept()
+    public async Task Sample_has_no_findings_and_each_type_has_a_concept()
     {
         Report report = await ValidateAsync(FullPath("samples/Notes"));
 
         using(Assert.EnterMultipleScope())
         {
             Assert.That(report.Findings, Is.Empty);
-            Assert.That(report.Summary, Does.Contain("Types with no concept: 1."));
+            Assert.That(report.Summary, Does.Contain("Types with no concept: 0."));
         }
     }
 

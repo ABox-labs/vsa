@@ -6,20 +6,19 @@ This document gives the structure of a VSA app, how to make one, and the rules t
 
 ```text
 App/
-  NotesSetup.cs                  installs VSA
   Features/<Feature>/
-    <Feature>Module.cs           registers the services of the feature
+    <Feature>Installer.cs        registers the services of the feature
     Domain/                      private to the feature
     Domain/Shared/               other modules can use it
     Infrastructure/              files, databases, other systems
     Slices/<Slice>/              one operation: command, handler, response
   Plugins/<Plugin>/
-    <Plugin>Module.cs            registers the services of the plugin
+    <Plugin>Installer.cs         registers the services of the plugin
     Contracts/  Handlers/        what other modules can use
     Domain/  Infrastructure/     private to the plugin
 ```
 
-The class of a feature or a plugin derives from `Module`. Modules install in the order of their full names, so do not depend on the order.
+A feature or a plugin registers its services in an `Installer` of [`ABox.Composition`](https://github.com/ABox-labs/core/blob/main/src/Composition/Core/README.md). The app detects all installers, also `VsaInstaller`, so it has no setup code. The installers of the app run last, so they can replace a service of VSA.
 
 ## Make an app
 
@@ -43,36 +42,53 @@ The class of a feature or a plugin derives from `Module`. Modules install in the
    ```json
    {
      "hosts": ["Console"],
-     "setup": "Notes.App.NotesSetup.Install",
      "discovery": { "groupRoot": "Notes.App.Features" }
    }
    ```
 
-3. Install VSA in the setup method:
+3. Register the services of each feature in its installer:
 
    ```csharp
-   public static void Install(IServiceCollection services)
+   public sealed class NotebookInstaller: Installer
    {
-       new VsaKernel().Install(services, typeof(NotesSetup).Assembly);
+       protected override void Install(InstallContext context)
+       {
+           context.Scoped<IRepository<Note, Guid>, NoteFile>();
+       }
    }
    ```
 
-   To add services for the full app, derive a class from `VsaKernel` and override `Configure`.
+   To add services for the full app, put an installer in the folder `App/`.
 
 4. Run an operation: `dotnet run -- notebook create-note --text hello`.
 
-## Repositories
+AppHost must be later than `0.1.0-preview.8`. That version and the versions before it cannot load the messages of VSA.
 
-`IRepository<T, TId>` keeps its entities in memory if the app registers nothing. `Add` and `Remove` apply at `SaveChangesAsync`. To keep the entities after the app stops, implement `IRepository`, and register it in the module of the feature:
+## Run an app without AppHost
+
+Use the composition root and a bridge, for example from `ABox.Composition.Microsoft`:
 
 ```csharp
-services.AddScoped<IRepository<Note, Guid>, NoteFile>();
+await using OwnedScope root = new CompositionRoot()
+    .Detect()
+    .UseContainer(new MicrosoftBridge())
+    .Build();
+await using OwnedScope scope = root.CreateChild();
+
+Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>().Send(new ListNotesCommand());
 ```
+
+`tests/Packages/Program.cs` is the full example.
+
+## Repositories
+
+`IRepository<T, TId>` keeps its entities in memory if the app registers nothing. `Add` and `Remove` apply at `SaveChangesAsync`. To keep the entities after the app stops, implement `IRepository`, and register it in the installer of the feature.
 
 ## Messages
 
-- An `ICommand<T>` that has a handler is an operation: each host can call it.
-- An `IMessage<T>` is internal: only code in the app can send it, through `IBus`.
+- A record that derives from `Command<T>` and has a handler is an operation: each host can call it.
+- A record that derives from `Message` or `Message<T>` is internal: only code in the app can send it, through `IBus`.
+- The key of a message comes from its last folder and its name, for example `create-note/create-note`. If two features have a slice with the same name, override `Key` in one command.
 
 ## Check an app
 
@@ -92,7 +108,7 @@ services.AddScoped<IRepository<Note, Guid>, NoteFile>();
 | Code in | Must not use |
 |---|---|
 | A feature | Another feature, except its `Domain/Shared` |
-| A feature | The `Infrastructure`, the private `Domain` and the module class of a plugin |
+| A feature | The `Infrastructure`, the private `Domain` and the installer of a plugin |
 | A plugin | A feature |
 | A plugin | The same private parts of another plugin |
 | `Domain` | `Infrastructure`, `Slices`, `Handlers` |
@@ -121,4 +137,4 @@ Override `DefinePlacement` in the same way to add or replace folders.
 ## Limits
 
 - Umpire selects a type by its folder. It has no rule for the number of handlers of a message, and none for internal access.
-- The kernel has no module settings, presenters, views or test helpers.
+- The kernel has no settings for a feature, presenters, views or test helpers.

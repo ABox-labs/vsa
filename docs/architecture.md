@@ -15,31 +15,29 @@ A project keeps the name of its package, and each namespace starts with that nam
 
 ```text
 src/Kernel/                    src/Architecture/
-  VsaKernel                      VsaArchitecture
-  Modules/                       Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
-  Domain/                                    Infrastructure, Contracts, Handlers
-  Infrastructure/
+  VsaInstaller                   VsaArchitecture
+  Domain/                        Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
+  Infrastructure/                            Infrastructure, Contracts, Handlers
 ```
 
 | Type | Job |
 |---|---|
-| `VsaKernel` | The composition root: the one entry of an app. `Configure` adds the services of VSA, then `Install` installs the modules |
-| `Module` | The base of the class that registers the services of a feature or a plugin |
+| `VsaInstaller` | Adds the services of VSA. The composition root of `ABox.Composition` detects it |
 | `VsaArchitecture` | The placement and all rules, inline |
 | A concept | The folder name of one part of an app |
 
 - The root of a project has only the entry. All other types go to the folder of their concern.
-- A concern is one part of VSA, for example `Modules` or `Infrastructure`.
+- A concern is one part of VSA, for example `Domain` or `Infrastructure`.
 - If concern A uses concern B, B does not use A.
 - The folders of a test project are the concerns of its project.
 - A rule is inline in `VsaArchitecture`. Do not put rules in a static helper class.
 - The root of an app is an option, not a concept. `VsaArchitecture` gives the default `App`.
-- `Configure`, `DefinePlacement` and `DefineRules` stay `virtual`. A derived class calls `base` to keep the VSA part.
+- `DefinePlacement` and `DefineRules` of `VsaArchitecture` stay `virtual`. A derived class calls `base` to keep the VSA part.
 
 ## Add a concern
 
 1. Make the folder `src/Kernel/<Concern>/` with the public types that an app uses.
-2. If it has services, add them in `VsaKernel.Configure`.
+2. If it has services, add them in `VsaInstaller`.
 3. If an app has a folder for it, add the concept to `src/Architecture/Concepts/`, and one line to `DefinePlacement`.
 4. If it denies a use, add the rule to `DefineRules`, and break it one time in `tests/fixtures/shop`.
 5. Add its row to `docs/app.md`.
@@ -47,6 +45,7 @@ src/Kernel/                    src/Architecture/
 ## References and package versions
 
 - `ABox.Vsa` references only the packages of `ABox-labs/core`. It never references AppHost or Umpire.
+- `ABox.Vsa` references `ABox.Composition` with `PrivateAssets="none"`. If not, an app with only `ABox.Vsa` does not get the generator that lists the installers.
 - `ABox.Vsa.Rules` references only Umpire. An app does not ship it.
 - The two projects do not reference each other.
 - `ABox.Vsa` has the one target `netstandard2.0`, because Unity needs it.
@@ -72,7 +71,7 @@ When you add a project, add its row to `docs/map.md`.
 | A type that an app uses at run time | The folder of its concern in `src/Kernel/` |
 | A folder of an app | `src/Architecture/Concepts/` and `DefinePlacement` |
 | A denied use | `DefineRules` in `VsaArchitecture` |
-| A message type, a pipeline or the type scan | `ABox-labs/core` |
+| A message type, a pipeline, the type scan or the composition root | `ABox-labs/core` |
 | A host, or the start of an app | `ABox-labs/apphost` |
 | A kind of rule that Umpire does not have | `ABox-labs/umpire` |
 

@@ -1,0 +1,18 @@
+using ABox.Composition.Installers;
+using ABox.Messages;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
+using ABox.Vsa.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ABox.Vsa;
+
+public sealed class VsaInstaller: Installer
+{
+    protected override void Install(InstallContext context)
+    {
+        context.Services.AddPipeline(new PipelineBuilder(typeof(ICommand<>)));
+        context.Services.AddSingleton(typeof(InMemoryStore<,>));
+        context.Services.AddScoped(typeof(IRepository<,>), typeof(InMemoryRepository<,>));
+    }
+}

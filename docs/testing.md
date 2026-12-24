@@ -9,7 +9,7 @@ This document says how to write a test and how to run the tests. Read it before 
 - Test apps go in `tests/fixtures/<name>/`. Each test app has `findings.txt`, the text file of its expected findings.
 - `tests/fixtures/shop` breaks each rule of `VsaArchitecture` one time, and also has a permitted use for each rule with an exception.
 - `tests/fixtures/custom` has an architecture that derives from `VsaArchitecture`.
-- `samples/Notes` has no findings. Only `NotesSetup` has no concept, because it is in the root of the app.
+- `samples/Notes` has no findings, and each of its types has a concept.
 
 ## Write a test
 
@@ -22,4 +22,4 @@ This document says how to write a test and how to run the tests. Read it before 
 
 - Run the tests of the projects that you changed.
 - Before a merge to `main`, run the full test set one time: `dotnet test --solution ABox.Vsa.slnx`.
-- If you changed a project, a package or a rule, run `tests/Packages/check.sh`. It runs the sample with only the packages.
+- If you changed a project, a package or a rule, run `tests/Packages/check.sh`. It runs the sample with only the packages and `tests/Packages/Program.cs`, without AppHost.
