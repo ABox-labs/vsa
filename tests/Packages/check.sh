@@ -17,7 +17,7 @@ done
 
 # The app runs outside the repository, so no build file of the repository applies to it.
 # It has its own package folder, so a package from an earlier run is never used.
-cp -r "$root"/samples/Notes/{App,apphost.json,.umpireconfig} "$root/.config" "$root/tests/Packages/Notes.csproj" "$app"
+cp -r "$root"/samples/Notes/{App,.umpireconfig} "$root/.config" "$root"/tests/Packages/{Notes.csproj,Program.cs} "$app"
 cd "$app"
 cat > nuget.config <<XML
 <configuration>
@@ -38,11 +38,11 @@ export DOTNET_CLI_HOME="$app/home"
 export VsaVersion="$version"
 dotnet build
 
-dotnet run --no-build -- notebook create-note --text hello
-output=$(dotnet run --no-build -- notebook list-notes)
-[[ "$output" == *hello* ]] || fail "The app did not list its note: $output"
+output=$(dotnet run --no-build)
+[ "$output" = hello ] || fail "The app did not list its note: $output"
+[ -f notes.json ] || fail "The app did not use the repository of its installer."
 
-leaked=$(find bin obj/host -name 'ABox.Umpire.dll' -o -name 'ABox.Vsa.Rules.dll')
+leaked=$(find bin -name 'ABox.Umpire.dll' -o -name 'ABox.Vsa.Rules.dll')
 [ -z "$leaked" ] || fail "The rules are in the output of the app: $leaked"
 
 dotnet tool restore

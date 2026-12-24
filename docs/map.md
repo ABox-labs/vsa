@@ -4,7 +4,7 @@ This document lists the projects of this repository. Read it to find a project, 
 
 | Folder | Reason | References | Package |
 |---|---|---|---|
-| `src/Kernel/` | Installed separately | `ABox.Messages` | `ABox.Vsa` |
+| `src/Kernel/` | Installed separately | `ABox.Composition`, `ABox.Messages` | `ABox.Vsa` |
 | `src/Architecture/` | Keeps a dependency out: Umpire | `ABox.Umpire` | `ABox.Vsa.Rules` |
 | `samples/Notes/` | Shows one app | Both projects | None |
 | `tests/Kernel.Tests/` | Tests of `ABox.Vsa` | `ABox.Vsa` | None |

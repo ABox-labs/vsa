@@ -1,4 +1,5 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
 using ABox.Vsa.Infrastructure;
 using Notes.App.Features.Notebook.Domain;

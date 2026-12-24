@@ -1,10 +1,10 @@
 using System.ComponentModel;
-using ABox.Messages.Contracts;
+using ABox.Messages.Messages;
 
 namespace Notes.App.Features.Notebook.Slices.ListNotes;
 
 [Description("Lists the texts of the notes.")]
-public sealed record ListNotesCommand: ICommand<ListNotesResponse>
+public sealed record ListNotesCommand: Command<ListNotesResponse>
 {
-    public static Effect Effect => Effect.Read;
+    public override Effect Effect => Effect.Read;
 }

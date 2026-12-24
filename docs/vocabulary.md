@@ -17,8 +17,9 @@ This document gives the one term for each concept of VSA. Read it before you nam
 | Kernel | The package `ABox.Vsa`: what an app uses at run time |
 | Architecture | The package `ABox.Vsa.Rules`: the concepts, the placement and the rules that Umpire checks |
 | Concern | One part of VSA, with one folder in the kernel |
-| Composition root | `VsaKernel`: the one place that adds the services of VSA and installs the modules |
-| Module | A feature or a plugin, and the class that registers its services |
+| Installer | The class that registers the services of a feature, a plugin or VSA. Its base is in `ABox.Composition` |
+| Composition root | The place where the app detects its installers and builds its container. It is in `ABox.Composition` |
+| Module | A feature or a plugin |
 | Feature | A module with one capability of the app |
 | Plugin | A module that other modules use |
 | Slice | One operation of a feature: a command, its handler and its response |

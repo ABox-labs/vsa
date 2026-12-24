@@ -1,10 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>The kernel of a Vertical Slice Architecture app: modules, commands, entities and repositories.</Description>
+    <Description>The kernel of a Vertical Slice Architecture app: an installer, commands, entities and repositories.</Description>
     <!-- Unity loads only netstandard2.0. -->
     <TargetFramework>netstandard2.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <!-- With "none", an app that references only this package also gets the generator that lists the installers. -->
+    <PackageReference Include="ABox.Composition" PrivateAssets="none" />
     <PackageReference Include="ABox.Messages" />
   </ItemGroup>
 </Project>
