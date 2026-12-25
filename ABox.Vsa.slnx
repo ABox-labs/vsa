@@ -4,6 +4,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Architecture/ABox.Vsa.Rules.csproj" />
+    <Project Path="src/Blazor/ABox.Vsa.Blazor.csproj" />
     <Project Path="src/Kernel/ABox.Vsa.csproj" />
   </Folder>
   <Folder Name="/tests/">

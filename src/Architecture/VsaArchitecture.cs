@@ -19,6 +19,7 @@ public class VsaArchitecture: Architecture
         Placement feature = placement.AddGroup<Feature>(Exclusive);
         feature.Add<Domain>().Add<SharedDomain>();
         feature.Add<Infrastructure>();
+        feature.Add<Presenters>();
         feature.AddGroup<Slice>(Exclusive);
 
         Placement plugin = placement.AddGroup<Plugin>(Exclusive);
@@ -30,7 +31,7 @@ public class VsaArchitecture: Architecture
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Feature>().Denies<Feature>().And<Slice>().And<Domain>().And<Infrastructure>().InOther<Feature>();
+        ruleBook.For<Feature>().Denies<Feature>().And<Domain>().And<Infrastructure>().InOther<Feature>();
         ruleBook.For<Feature>().Denies<Plugin>().And<Domain>().And<Infrastructure>().Under<Plugin>();
         ruleBook.For<Plugin>().Denies<Plugin>().And<Domain>().And<Infrastructure>().InOther<Plugin>();
         ruleBook.For<Plugin>().Denies<Feature>().And<Slice>().And<Domain>().And<SharedDomain>().And<Infrastructure>().Under<Feature>();
