@@ -119,7 +119,9 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
 | `Domain/Shared` | The other types of `Domain` |
 | `Infrastructure` | `Slices`, `Handlers` |
 
-A feature or a plugin has no other folders than the ones in the structure.
+A feature or a plugin has no other folders than the ones in the structure. `Domain`, `Domain/Shared`, `Infrastructure`, `Contracts` and `Handlers` can have subfolders, for example `Domain/Prices/`.
+
+A type outside `Features/` and `Plugins/` gets no check. To get a finding for it, add this line to `.umpireconfig`: `umpire.architecture.default_unplaced_type = denied`.
 
 ## Add rules of your own
 
