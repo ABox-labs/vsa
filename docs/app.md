@@ -12,7 +12,7 @@ App/
     Domain/Shared/               other modules can use it
     Infrastructure/              files, databases, other systems
     Slices/<Slice>/              one operation: message, handler, response
-    Slices/Shared/               code that the slices of the feature share
+    Presenters/                  the state that a view shows
   Plugins/<Plugin>/
     <Plugin>Installer.cs         registers the services of the plugin
     Contracts/  Handlers/        what other modules can use
@@ -97,8 +97,7 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
   Result sent = await bus.Send(new NoteCreated(note.Id), envelope.Cancellation);
   ```
 
-- Put a message in the slice that owns it. If two slices of one feature use it, put it in `Slices/Shared`.
-- `Slices/Shared` has no subfolders.
+- Put a message in the slice that owns it. Another feature uses only the requests and the events of a feature.
 - The key of a command is its name on each host. Give it the feature and the slice:
 
   ```csharp
@@ -109,6 +108,90 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
   ```
 
   If a command has no `Key`, its group is the slice folder: `create-note/create-note`. Two equal keys stop the start of the app.
+
+## Presenters
+
+A presenter holds the state that a view shows. It sends commands, and it handles the events that change its state.
+
+```csharp
+public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCreated>
+{
+    public IReadOnlyList<string> Notes { get; private set; } = [];
+
+    public OpState Create { get; } = new();
+
+    public Task CreateAsync(string text)
+    {
+        return Run(Create, async () => (await Bus.Send(new CreateNoteCommand(text))).Error);
+    }
+
+    public Task<Result> HandleAsync(IEnvelope<NoteCreated> envelope)
+    {
+        Notes = [.. Notes, envelope.Message.Text];
+        return Show();
+    }
+}
+```
+
+- The app detects each presenter. Each scope has its own instance.
+- `Run` sets `Busy` and `Error` of an `OpState`, and tells the view.
+- End a handler with `Show()`, so that the view shows the change.
+- An event reaches the presenters of its scope and of each scope that called `JoinRouter()`, for example each open browser tab. All other handlers run one time, in the scope of the sender.
+- A command and its event can bring the same change. Make the handler safe for that, for example replace by ID.
+
+## Views
+
+`ABox.Vsa.Blazor` shows presenters in Blazor components that run on the server. The app must be a web project, because the project that AppHost generates has no script of Blazor.
+
+1. Make a project with the web SDK and the SDK of AppHost:
+
+   ```xml
+   <Project Sdk="Microsoft.NET.Sdk.Web">
+     <Sdk Name="ABox.AppHost.Sdk" Version="<version>" />
+     <PropertyGroup>
+       <TargetFramework>net10.0</TargetFramework>
+     </PropertyGroup>
+     <ItemGroup>
+       <PackageReference Include="ABox.Vsa.Blazor" Version="<version>" />
+     </ItemGroup>
+   </Project>
+   ```
+
+2. Add the host `Web` to `apphost.json`.
+3. Add `Program.cs`: `return await ABox.AppHost.AppBuilder.Create(args).Run();`
+4. Put the components in `Views/`. The page root inherits `ViewsRoot`, and an app has one:
+
+   ```razor
+   @inherits ViewsRoot
+   <!DOCTYPE html>
+   <html>
+   <head><base href="/" /></head>
+   <body>
+       <Routes @rendermode="InteractiveServer" />
+       <script src="_framework/blazor.web.js"></script>
+   </body>
+   </html>
+   ```
+
+   `Routes` is the component with the `Router` of Blazor. `_Imports.razor` needs these lines:
+
+   ```razor
+   @using Microsoft.AspNetCore.Components.Routing
+   @using Microsoft.AspNetCore.Components.Web
+   @using static Microsoft.AspNetCore.Components.Web.RenderMode
+   @using ABox.Vsa.Blazor.Views
+   ```
+
+5. A page injects the presenter and gives it to its components. A component of one presenter inherits `PresenterComponent<T>`:
+
+   ```razor
+   @inherits PresenterComponent<NotebookPresenter>
+   <button disabled="@Presenter.Create.Busy" @onclick="@(() => Presenter.CreateAsync("hello"))">Add</button>
+   ```
+
+   A component of more presenters inherits `PresenterWatcher` and calls `Watch(first, second)`.
+
+To call the browser, send a request through `IBus`: `AskConfirm`, `CopyText`, `OpenTab`, `ReadLocal` or `WriteLocal`. For another function, derive a record from `JsRequest<T>`. Outside a view, the result is an error.
 
 ## Check an app
 
@@ -127,12 +210,10 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
 
 | Code in | Must not use |
 |---|---|
-| A feature | Another feature, except its `Domain/Shared` |
+| A feature | The private `Domain`, the `Infrastructure` and the installer of another feature |
 | A feature | The `Infrastructure`, the private `Domain` and the installer of a plugin |
 | A plugin | A feature |
 | A plugin | The same private parts of another plugin |
-| A slice | Another slice, except `Slices/Shared` of its feature |
-| `Slices/Shared` | A slice |
 | `Domain` | `Infrastructure`, `Slices`, `Handlers` |
 | `Domain/Shared` | The other types of `Domain` |
 | `Infrastructure` | `Slices`, `Handlers` |
@@ -158,7 +239,8 @@ Override `DefinePlacement` in the same way to add or replace folders.
 
 ## Limits
 
-- Umpire selects a type by its folder. So the rules also refuse a request or an event of another feature.
+- Umpire selects a type by its folder. So the rules permit the use of each type in a slice of another feature, also commands.
+- `Presenters` has a place, but no rules of its own.
 - Umpire has no rule for the number of handlers of a message, and none for internal access.
 - An event with no handler gives the error `message.no_handler`.
-- The kernel has no settings for a feature, presenters, views or test helpers.
+- The kernel has no settings for a feature and no test helpers.

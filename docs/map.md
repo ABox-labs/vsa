@@ -5,6 +5,7 @@ This document lists the projects of this repository. Read it to find a project, 
 | Folder | Reason | References | Package |
 |---|---|---|---|
 | `src/Kernel/` | Installed separately | `ABox.Composition`, `ABox.Messages` | `ABox.Vsa` |
+| `src/Blazor/` | Keeps a dependency out: ASP.NET Core | `ABox.Vsa` | `ABox.Vsa.Blazor` |
 | `src/Architecture/` | Keeps a dependency out: Umpire | `ABox.Umpire` | `ABox.Vsa.Rules` |
 | `samples/Notes/` | Shows one app | Both projects | None |
 | `tests/Kernel.Tests/` | Tests of `ABox.Vsa` | `ABox.Vsa` | None |

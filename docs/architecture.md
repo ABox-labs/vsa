@@ -1,12 +1,13 @@
 # Architecture
 
-This document says how the code splits into two sides and into concerns, how projects reference each other, and where new code goes. Read it before you add a concern, a project or a rule.
+This document says how the code splits into sides and into concerns, how projects reference each other, and where new code goes. Read it before you add a concern, a project or a rule.
 
-## Two sides
+## Sides
 
 | Side | Folder | Tests | Package | Runs |
 |---|---|---|---|---|
 | Kernel | `src/Kernel/` | `tests/Kernel.Tests/` | `ABox.Vsa` | In the app |
+| Blazor | `src/Blazor/` | None | `ABox.Vsa.Blazor` | In a web app |
 | Architecture | `src/Architecture/` | `tests/Architecture.Tests/` | `ABox.Vsa.Rules` | In the `umpire` tool |
 
 A project keeps the name of its package, and each namespace starts with that name.
@@ -16,14 +17,18 @@ A project keeps the name of its package, and each namespace starts with that nam
 ```text
 src/Kernel/                    src/Architecture/
   VsaInstaller                   VsaArchitecture
-  Domain/                        Concepts/   Feature, Plugin, Slice, SharedSlice, Domain,
-  Infrastructure/                            SharedDomain, Infrastructure, Contracts, Handlers
+  Domain/                        Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
+  Infrastructure/                            Infrastructure, Presenters, Contracts, Handlers
   Messages/
+  Presenters/                  src/Blazor/
+                                 BlazorInstaller
+                                 Views/  Browser/  Circuits/
 ```
 
 | Type | Job |
 |---|---|
 | `VsaInstaller` | Adds the services of VSA. The composition root of `ABox.Composition` detects it |
+| `BlazorInstaller` | Adds Blazor, maps the views, and joins each circuit to the message router |
 | `VsaArchitecture` | The placement and all rules, inline |
 | A concept | The folder name of one part of an app |
 
@@ -47,8 +52,9 @@ src/Kernel/                    src/Architecture/
 
 - `ABox.Vsa` references only the packages of `ABox-labs/core`. It never references AppHost or Umpire.
 - `ABox.Vsa` references `ABox.Composition` with `PrivateAssets="none"`. If not, an app with only `ABox.Vsa` does not get the generator that lists the installers.
+- `ABox.Vsa.Blazor` references `ABox.Vsa` and ASP.NET Core. It uses no type of AppHost.
 - `ABox.Vsa.Rules` references only Umpire. An app does not ship it.
-- The two projects do not reference each other.
+- `ABox.Vsa` and `ABox.Vsa.Rules` do not reference each other.
 - `ABox.Vsa` has the one target `netstandard2.0`, because Unity needs it.
 - Each package version is in `Directory.Packages.props`. A project file has no package version.
 
@@ -70,6 +76,7 @@ When you add a project, add its row to `docs/map.md`.
 | New code | Place |
 |---|---|
 | A type that an app uses at run time | The folder of its concern in `src/Kernel/` |
+| A type that needs Blazor | The folder of its concern in `src/Blazor/` |
 | A folder of an app | `src/Architecture/Concepts/` and `DefinePlacement` |
 | A denied use | `DefineRules` in `VsaArchitecture` |
 | A kind of message that only a VSA app has, and its pipeline | `src/Kernel/Messages/` and `VsaInstaller` |

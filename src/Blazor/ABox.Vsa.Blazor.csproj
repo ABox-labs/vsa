@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Blazor views for a Vertical Slice Architecture app: components that show presenters, and requests to the browser.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Kernel/ABox.Vsa.csproj" />
+  </ItemGroup>
+</Project>
