@@ -24,7 +24,7 @@ public sealed class VsaInstallerTests
     [Test]
     public void Repository_is_in_memory_by_default()
     {
-        using OwnedScope root = Root().UseContainer(new MicrosoftBridge()).Build();
+        using OwnedScope root = Root().Build(new MicrosoftBridge());
         using OwnedScope scope = root.CreateChild();
 
         IRepository<Invoice, int> invoices = scope.Services.GetRequiredService<IRepository<Invoice, int>>();
@@ -35,7 +35,7 @@ public sealed class VsaInstallerTests
     [Test]
     public void The_app_can_replace_a_repository()
     {
-        using OwnedScope root = Root().UseContainer(new MicrosoftBridge()).Build();
+        using OwnedScope root = Root().Build(new MicrosoftBridge());
         using OwnedScope scope = root.CreateChild();
 
         IRepository<Receipt, int> receipts = scope.Services.GetRequiredService<IRepository<Receipt, int>>();

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The sample Notes outside this repository: it knows only the packages. check.sh gives VsaVersion. -->
-  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.9" />
+  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.10" />
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
