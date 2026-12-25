@@ -69,8 +69,7 @@ Use the composition root and a bridge, for example from `ABox.Composition.Micros
 ```csharp
 await using OwnedScope root = new CompositionRoot()
     .Detect()
-    .UseContainer(new MicrosoftBridge())
-    .Build();
+    .Build(new MicrosoftBridge());
 await using OwnedScope scope = root.CreateChild();
 
 Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>().Send(new ListNotesCommand());
@@ -78,7 +77,30 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
 
 ## Repositories
 
-`IRepository<T, TId>` keeps its entities in memory if the app registers nothing. `Add` and `Remove` apply at `SaveChangesAsync`. To keep the entities after the app stops, implement `IRepository`, and register it in the installer of the feature.
+`IRepository<T, TId>` keeps its entities in memory if the app registers nothing. `Add` and `Remove` apply at `SaveChangesAsync`. To keep them after the app stops, derive from `JsonFileRepository`, and register the class in the installer of the feature:
+
+```csharp
+public sealed class NoteRepository(ISerializer serializer): JsonFileRepository<Note, Guid>(serializer, "Data/Notes");
+
+context.Scoped<IRepository<Note, Guid>, NoteRepository>();
+```
+
+- Each entity is one file, and its name is the ID. Give each entity type its own folder.
+- A folder that is not a full path starts at the working folder of the app.
+- The repositories of one app share a cache for each folder. So only one process can write to the folder.
+- `ListAsync` does not keep the order of `Add`.
+- A file that does not give its entity is an `InvalidDataException`.
+
+The entity must be readable from JSON:
+
+| Part of the entity | Need |
+|---|---|
+| Constructor that is not public | `[JsonConstructor]` |
+| Property with a setter that is not public | `[JsonInclude]`, if no constructor parameter sets it |
+| Constructor parameter that can be null | The default value `null` |
+| Private field with no property | Not possible: the file does not have its value |
+
+For another store, implement `IRepository`.
 
 ## Messages
 
@@ -141,13 +163,13 @@ public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCr
 
 ## Views
 
-`ABox.Vsa.Blazor` shows presenters in Blazor components that run on the server. The app must be a web project, because the project that AppHost generates has no script of Blazor.
+`ABox.Vsa.Blazor` shows presenters in Blazor components that run on the server. The app stays a library, and AppHost generates the web project.
 
-1. Make a project with the web SDK and the SDK of AppHost:
+1. Change the SDK of the project to `Microsoft.NET.Sdk.Razor`, and add the package:
 
    ```xml
-   <Project Sdk="Microsoft.NET.Sdk.Web">
-     <Sdk Name="ABox.AppHost.Sdk" Version="<version>" />
+   <Project Sdk="Microsoft.NET.Sdk.Razor">
+     <Sdk Name="ABox.AppHost.Wrapper" Version="<version>" />
      <PropertyGroup>
        <TargetFramework>net10.0</TargetFramework>
      </PropertyGroup>
@@ -157,9 +179,8 @@ public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCr
    </Project>
    ```
 
-2. Add the host `Web` to `apphost.json`.
-3. Add `Program.cs`: `return await ABox.AppHost.AppBuilder.Create(args).Run();`
-4. Put the components in `Views/`. The page root inherits `ViewsRoot`, and an app has one:
+2. Add the host `Web` to `apphost.json`. If the app has more hosts, set `APPHOST_HOST=Web` to start this one.
+3. Put the components in `Views/`. The page root inherits `ViewsRoot`, and an app has one:
 
    ```razor
    @inherits ViewsRoot
@@ -182,7 +203,7 @@ public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCr
    @using ABox.Vsa.Blazor.Views
    ```
 
-5. A page injects the presenter and gives it to its components. A component of one presenter inherits `PresenterComponent<T>`:
+4. A page injects the presenter and gives it to its components. A component of one presenter inherits `PresenterComponent<T>`:
 
    ```razor
    @inherits PresenterComponent<NotebookPresenter>
@@ -190,6 +211,10 @@ public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCr
    ```
 
    A component of more presenters inherits `PresenterWatcher` and calls `Watch(first, second)`.
+
+5. To publish, use the generated project: `dotnet publish obj/host/<App>.Host.csproj -o out`. The output also contains the `.json` files of the project folder, so keep the data of the app in another folder.
+
+If you write the web project yourself, use `Microsoft.NET.Sdk.Web`, and set `RequiresAspNetWebAssets` to `true`.
 
 To call the browser, send a request through `IBus`: `AskConfirm`, `CopyText`, `OpenTab`, `ReadLocal` or `WriteLocal`. For another function, derive a record from `JsRequest<T>`. Outside a view, the result is an error.
 

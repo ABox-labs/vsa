@@ -53,6 +53,8 @@ src/Kernel/                    src/Architecture/
 - `ABox.Vsa` references only the packages of `ABox-labs/core`. It never references AppHost or Umpire.
 - `ABox.Vsa` references `ABox.Composition` with `PrivateAssets="none"`. If not, an app with only `ABox.Vsa` does not get the generator that lists the installers.
 - `ABox.Vsa.Blazor` references `ABox.Vsa` and ASP.NET Core. It uses no type of AppHost.
+- `src/Blazor/buildTransitive/` gives the generated app of AppHost the property that adds the script of Blazor.
+- `JsonFileRepository` gets its `ISerializer` from the app. The cache and the lock are in the internal `JsonFolder`, one for each serializer and folder.
 - `ABox.Vsa.Rules` references only Umpire. An app does not ship it.
 - `ABox.Vsa` and `ABox.Vsa.Rules` do not reference each other.
 - `ABox.Vsa` has the one target `netstandard2.0`, because Unity needs it.

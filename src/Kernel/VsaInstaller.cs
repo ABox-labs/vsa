@@ -3,7 +3,7 @@ using ABox.Messages;
 using ABox.Messages.Behaviours;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
-using ABox.TypeScan;
+using ABox.Types;
 using ABox.Vsa.Infrastructure;
 using ABox.Vsa.Messages;
 using ABox.Vsa.Presenters;

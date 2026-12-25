@@ -38,6 +38,6 @@ public sealed class MessageTests
 
     private static OwnedScope Root()
     {
-        return new CompositionRoot().Detect(typeof(MessageTests).Assembly).UseContainer(new MicrosoftBridge()).Build();
+        return new CompositionRoot().Detect(typeof(MessageTests).Assembly).Build(new MicrosoftBridge());
     }
 }

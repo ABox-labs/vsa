@@ -1,8 +1,12 @@
 using System.Reflection;
-using ABox.TypeScan;
+using ABox.Types.Scan;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.StaticWebAssets;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace ABox.Vsa.Blazor.Views;
 
@@ -32,10 +36,20 @@ internal sealed class ViewEndpoints(TypesOf types): IStartupFilter
 
     private static void MapViews(IApplicationBuilder app, Type root)
     {
+        UseBuildAssets(app.ApplicationServices);
         app.UseStaticFiles();
         app.UseRouting();
         app.UseAntiforgery();
         app.UseEndpoints(endpoints => mapRoot.MakeGenericMethod(root).Invoke(null, [endpoints]));
+    }
+
+    private static void UseBuildAssets(IServiceProvider services)
+    {
+        IWebHostEnvironment environment = services.GetRequiredService<IWebHostEnvironment>();
+        if(!environment.IsDevelopment())
+        {
+            StaticWebAssetsLoader.UseStaticWebAssets(environment, services.GetRequiredService<IConfiguration>());
+        }
     }
 
     private static void MapRoot<TRoot>(IEndpointRouteBuilder endpoints) where TRoot : ViewsRoot
