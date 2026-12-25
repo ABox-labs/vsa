@@ -16,8 +16,9 @@ A project keeps the name of its package, and each namespace starts with that nam
 ```text
 src/Kernel/                    src/Architecture/
   VsaInstaller                   VsaArchitecture
-  Domain/                        Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
-  Infrastructure/                            Infrastructure, Contracts, Handlers
+  Domain/                        Concepts/   Feature, Plugin, Slice, SharedSlice, Domain,
+  Infrastructure/                            SharedDomain, Infrastructure, Contracts, Handlers
+  Messages/
 ```
 
 | Type | Job |
@@ -71,7 +72,8 @@ When you add a project, add its row to `docs/map.md`.
 | A type that an app uses at run time | The folder of its concern in `src/Kernel/` |
 | A folder of an app | `src/Architecture/Concepts/` and `DefinePlacement` |
 | A denied use | `DefineRules` in `VsaArchitecture` |
-| A message type, a pipeline, the type scan or the composition root | `ABox-labs/core` |
+| A kind of message that only a VSA app has, and its pipeline | `src/Kernel/Messages/` and `VsaInstaller` |
+| All other parts of messages, the type scan or the composition root | `ABox-labs/core` |
 | A host, or the start of an app | `ABox-labs/apphost` |
 | A kind of rule that Umpire does not have | `ABox-labs/umpire` |
 

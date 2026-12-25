@@ -4,6 +4,7 @@ using ABox.Composition.Scopes;
 using ABox.Messages;
 using ABox.Messages.Messages;
 using ABox.Vsa.Infrastructure;
+using ABox.Vsa.Messages;
 using ABox.Vsa.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,14 +12,16 @@ namespace ABox.Vsa.Tests;
 
 public sealed class VsaInstallerTests
 {
-    [Test]
-    public void Commands_have_their_own_pipeline()
+    [TestCase(typeof(ICommand<>))]
+    [TestCase(typeof(Request<>))]
+    [TestCase(typeof(IntegrationEvent))]
+    public void Message_kind_has_its_own_pipeline(Type message)
     {
         ServiceCollection services = new();
 
         Root().InstallTo(services);
 
-        Assert.That(services.HasPipeline(typeof(ICommand<>)), Is.True);
+        Assert.That(services.HasPipeline(message), Is.True);
     }
 
     [Test]

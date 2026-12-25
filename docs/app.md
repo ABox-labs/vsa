@@ -11,7 +11,8 @@ App/
     Domain/                      private to the feature
     Domain/Shared/               other modules can use it
     Infrastructure/              files, databases, other systems
-    Slices/<Slice>/              one operation: command, handler, response
+    Slices/<Slice>/              one operation: message, handler, response
+    Slices/Shared/               code that the slices of the feature share
   Plugins/<Plugin>/
     <Plugin>Installer.cs         registers the services of the plugin
     Contracts/  Handlers/        what other modules can use
@@ -81,8 +82,23 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
 
 ## Messages
 
-- A record that derives from `Command<T>` and has a handler is an operation: each host can call it.
-- A record that derives from `Message` or `Message<T>` is internal: only code in the app can send it, through `IBus`.
+| Base record | Sender | Handlers |
+|---|---|---|
+| `Command<T>` | A host, or code in the app | One, and it gives a response |
+| `Request<T>` | Code in the app | One, and it gives a response |
+| `IntegrationEvent` | Code in the app | One or more, with no response |
+
+- A handler derives from `Handler<TMessage, TResponse>`. The handler of an event derives from `Handler<TMessage>`.
+- Send each message through `IBus`:
+
+  ```csharp
+  public sealed record NoteCreated(Guid Id): IntegrationEvent;
+
+  Result sent = await bus.Send(new NoteCreated(note.Id), envelope.Cancellation);
+  ```
+
+- Put a message in the slice that owns it. If two slices of one feature use it, put it in `Slices/Shared`.
+- `Slices/Shared` has no subfolders.
 - The key of a command is its name on each host. Give it the feature and the slice:
 
   ```csharp
@@ -115,6 +131,8 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
 | A feature | The `Infrastructure`, the private `Domain` and the installer of a plugin |
 | A plugin | A feature |
 | A plugin | The same private parts of another plugin |
+| A slice | Another slice, except `Slices/Shared` of its feature |
+| `Slices/Shared` | A slice |
 | `Domain` | `Infrastructure`, `Slices`, `Handlers` |
 | `Domain/Shared` | The other types of `Domain` |
 | `Infrastructure` | `Slices`, `Handlers` |
@@ -140,5 +158,7 @@ Override `DefinePlacement` in the same way to add or replace folders.
 
 ## Limits
 
-- Umpire selects a type by its folder. It has no rule for the number of handlers of a message, and none for internal access.
+- Umpire selects a type by its folder. So the rules also refuse a request or an event of another feature.
+- Umpire has no rule for the number of handlers of a message, and none for internal access.
+- An event with no handler gives the error `message.no_handler`.
 - The kernel has no settings for a feature, presenters, views or test helpers.

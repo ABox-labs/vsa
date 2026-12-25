@@ -22,8 +22,11 @@ This document gives the one term for each concept of VSA. Read it before you nam
 | Module | A feature or a plugin |
 | Feature | A module with one capability of the app |
 | Plugin | A module that other modules use |
-| Slice | One operation of a feature: a command, its handler and its response |
+| Slice | One operation of a feature: a message, its handler and its response |
+| Shared slice | The code that the slices of one feature share: `Slices/Shared` |
 | Layer | A folder with one kind of code in a module, for example `Domain` |
 | Shared domain | The part of a domain that other modules can use: `Domain/Shared` |
 | Contracts | The messages and interfaces that a plugin gives to other modules |
 | Command | A public message: each host can send it |
+| Request | An internal message with a response: only code in the app can send it |
+| Integration event | An internal message with no response. It says what occurred, and each of its handlers runs |

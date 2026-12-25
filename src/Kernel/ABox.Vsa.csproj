@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>The kernel of a Vertical Slice Architecture app: an installer, commands, entities and repositories.</Description>
+    <Description>The kernel of a Vertical Slice Architecture app: an installer, messages, entities and repositories.</Description>
     <!-- Unity loads only netstandard2.0. -->
     <TargetFramework>netstandard2.0</TargetFramework>
   </PropertyGroup>
