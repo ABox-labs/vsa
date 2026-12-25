@@ -68,8 +68,7 @@ Use the composition root and a bridge, for example from `ABox.Composition.Micros
 ```csharp
 await using OwnedScope root = new CompositionRoot()
     .Detect()
-    .UseContainer(new MicrosoftBridge())
-    .Build();
+    .Build(new MicrosoftBridge());
 await using OwnedScope scope = root.CreateChild();
 
 Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>().Send(new ListNotesCommand());
