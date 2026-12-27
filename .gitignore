@@ -13,6 +13,3 @@ Thumbs.db
 # Secrets
 .env
 .env.*
-
-# The data of the sample Notes.
-notes.json
