@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The build writes the app that runs this library (apphost.json). The library has no reference to AppHost. -->
-  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.9" />
+  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.11" />
   <PropertyGroup>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

@@ -1,0 +1,6 @@
+<Project>
+  <!-- Without it, the generated app does not have _framework/blazor.web.js. -->
+  <PropertyGroup>
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+  </PropertyGroup>
+</Project>
