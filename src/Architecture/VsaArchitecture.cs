@@ -3,7 +3,6 @@ using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Steps;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Vsa.Rules.Concepts;
-using static ABox.Umpire.Architectures.Placements.Descriptors.PlaceDescriptors;
 
 namespace ABox.Vsa.Rules;
 
