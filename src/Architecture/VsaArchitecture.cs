@@ -1,10 +1,19 @@
+using ABox.Composition.Installers;
+using ABox.Messages.Behaviours;
+using ABox.Messages.Handlers;
+using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Steps;
 using ABox.Umpire.Architectures.Rules;
-using ABox.Vsa.Rules.Concepts;
+using ABox.Vsa.Messages;
+using ABox.Vsa.Presenters;
+using ABox.Vsa.Rules.Messages;
 
 namespace ABox.Vsa.Rules;
+
+using ABox.Vsa.Rules.Concepts;
 
 public class VsaArchitecture: Architecture
 {
@@ -19,24 +28,36 @@ public class VsaArchitecture: Architecture
         feature.Add<Domain>(Open).Add<SharedDomain>(Open);
         feature.Add<Infrastructure>(Open);
         feature.Add<Presenters>(Open);
-        feature.AddGroup<Slice>(Exclusive);
+        feature.AddGroup<Slice>(Open).Add<PublicMessage>();
 
         Placement plugin = placement.AddGroup<Plugin>(Exclusive);
         plugin.Add<Domain>(Open).Add<SharedDomain>(Open);
         plugin.Add<Infrastructure>(Open);
         plugin.Add<Contracts>(Open);
         plugin.Add<Handlers>(Open);
+
+        placement.For<Feature>().Has<Installer>(AtMostOne);
+        placement.For<Plugin>().Has<Installer>(One);
+        placement.For<Slice>().Has<IHandler>();
     }
 
     protected override void DefineRules(RuleBook ruleBook)
     {
         ruleBook.For<Feature>().Denies<Feature>().And<Domain>().And<Infrastructure>().InOther<Feature>();
+        ruleBook.For<Feature>().Denies<Slice>().InOther<Feature>().Except<PublicMessage>();
         ruleBook.For<Feature>().Denies<Plugin>().And<Domain>().And<Infrastructure>().Under<Plugin>();
         ruleBook.For<Plugin>().Denies<Plugin>().And<Domain>().And<Infrastructure>().InOther<Plugin>();
         ruleBook.For<Plugin>().Denies<Feature>().And<Slice>().And<Domain>().And<SharedDomain>().And<Infrastructure>().Under<Feature>();
 
         ruleBook.For<Domain>().Denies<Infrastructure>().And<Slice>().And<Handlers>();
         ruleBook.For<SharedDomain>().Denies<Domain>();
+        ruleBook.For<SharedDomain>().Are(Immutable);
         ruleBook.For<Infrastructure>().Denies<Slice>().And<Handlers>();
+
+        ruleBook.For<Feature>().Denies<IBehaviour>().Except<IHandler>().And<Presenter>();
+        ruleBook.For<Feature>().Denies<PipelineBuilder>();
+        ruleBook.For<ICommand>().Are(Record);
+        ruleBook.For<Request<object>>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce();
+        ruleBook.For<Request<object>>(!Abstract).Or<ICommand>(!Abstract).AreHandledInTheirSlice();
     }
 }

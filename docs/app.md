@@ -236,14 +236,28 @@ To call the browser, send a request through `IBus`: `AskConfirm`, `CopyText`, `O
 | Code in | Must not use |
 |---|---|
 | A feature | The private `Domain`, the `Infrastructure` and the installer of another feature |
+| A feature | The slices of another feature, except its requests, their responses and its events |
 | A feature | The `Infrastructure`, the private `Domain` and the installer of a plugin |
 | A plugin | A feature |
 | A plugin | The same private parts of another plugin |
 | `Domain` | `Infrastructure`, `Slices`, `Handlers` |
 | `Domain/Shared` | The other types of `Domain` |
 | `Infrastructure` | `Slices`, `Handlers` |
+| A feature | A pipeline or a behavior of its own. A handler and a presenter are permitted |
 
 A feature or a plugin has no other folders than the ones in the structure. `Domain`, `Domain/Shared`, `Infrastructure`, `Presenters`, `Contracts` and `Handlers` can have subfolders, for example `Domain/Prices/`.
+
+| Part | Must have |
+|---|---|
+| A feature | One installer at most, and no other type directly in its folder |
+| A plugin | One installer, and no other type directly in its folder |
+| A slice | One handler or more |
+| A type in `Domain/Shared` | No field, property or event that can change |
+| A command | The kind `record` |
+| A command or a request | One handler, in the slice of the message |
+
+- The rule for the number of handlers skips a message that a package handles, for example a record that derives from `JsRequest<T>`.
+- A response is the response type of a request in the same namespace. If a response contains other types of the feature, put them in `Domain/Shared`.
 
 A type outside `Features/` and `Plugins/` gets no check. To get a finding for it, add this line to `.umpireconfig`: `umpire.architecture.default_unplaced_type = denied`.
 
@@ -266,8 +280,9 @@ Override `DefinePlacement` in the same way to add or replace folders.
 
 ## Limits
 
-- Umpire selects a type by its folder. So the rules permit the use of each type in a slice of another feature, also commands.
 - `Presenters` has a place, but no rules of its own.
-- Umpire has no rule for the number of handlers of a message, and none for internal access.
+- Umpire has no rule for internal access.
+- A slice can have more than one kind of message, and subfolders. No rule examines this.
+- `Views/` is outside `App/`, so no rule examines it.
 - An event with no handler gives the error `message.no_handler`.
 - The kernel has no settings for a feature and no test helpers.

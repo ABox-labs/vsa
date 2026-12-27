@@ -18,8 +18,9 @@ A project keeps the name of its package, and each namespace starts with that nam
 src/Kernel/                    src/Architecture/
   VsaInstaller                   VsaArchitecture
   Domain/                        Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
-  Infrastructure/                            Infrastructure, Presenters, Contracts, Handlers
-  Messages/
+  Infrastructure/                            Infrastructure, Presenters, Contracts, Handlers,
+                                             PublicMessage
+  Messages/                      Messages/   the evaluators of VSA and their steps
   Presenters/                  src/Blazor/
                                  BlazorInstaller
                                  Views/  Browser/  Circuits/
@@ -36,6 +37,7 @@ src/Kernel/                    src/Architecture/
 - A concern is one part of VSA, for example `Domain` or `Infrastructure`.
 - If concern A uses concern B, B does not use A.
 - The folders of a test project are the concerns of its project.
+- An evaluator of VSA has a code that starts with `VSA`, and a step in `MessageSteps`.
 - A rule is inline in `VsaArchitecture`. Do not put rules in a static helper class.
 - The root of an app is an option, not a concept. `VsaArchitecture` gives the default `App`.
 - `DefinePlacement` and `DefineRules` of `VsaArchitecture` stay `virtual`. A derived class calls `base` to keep the VSA part.
@@ -55,8 +57,8 @@ src/Kernel/                    src/Architecture/
 - `ABox.Vsa.Blazor` references `ABox.Vsa` and ASP.NET Core. It uses no type of AppHost.
 - `src/Blazor/buildTransitive/` gives the generated app of AppHost the property that adds the script of Blazor.
 - `JsonFileRepository` gets its `ISerializer` from the app. The cache and the lock are in the internal `JsonFolder`, one for each serializer and folder.
-- `ABox.Vsa.Rules` references only Umpire. An app does not ship it.
-- `ABox.Vsa` and `ABox.Vsa.Rules` do not reference each other.
+- `ABox.Vsa.Rules` references Umpire and `ABox.Vsa`, because the rules name the types of the kernel. An app does not ship the rules.
+- `ABox.Vsa` never references `ABox.Vsa.Rules`.
 - `ABox.Vsa` has the one target `netstandard2.0`, because Unity needs it.
 - Each package version is in `Directory.Packages.props`. A project file has no package version.
 
@@ -79,6 +81,7 @@ When you add a project, add its row to `docs/map.md`.
 |---|---|
 | A type that an app uses at run time | The folder of its concern in `src/Kernel/` |
 | A type that needs Blazor | The folder of its concern in `src/Blazor/` |
+| A check that Umpire does not have, and that only VSA needs | `src/Architecture/Messages/` |
 | A folder of an app | `src/Architecture/Concepts/` and `DefinePlacement` |
 | A denied use | `DefineRules` in `VsaArchitecture` |
 | A kind of message that only a VSA app has, and its pipeline | `src/Kernel/Messages/` and `VsaInstaller` |

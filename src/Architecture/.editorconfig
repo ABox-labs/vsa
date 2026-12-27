@@ -1,0 +1,3 @@
+# The kernel namespaces ABox.Vsa.Domain and ABox.Vsa.Infrastructure hide the concepts, if the using is outside the namespace.
+[VsaArchitecture.cs]
+dotnet_diagnostic.IDE0065.severity = none
