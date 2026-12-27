@@ -29,6 +29,7 @@ This document gives the one term for each concept of VSA. Read it before you nam
 | Command | A public message: each host can send it |
 | Request | An internal message with a response: only code in the app can send it |
 | Integration event | An internal message with no response. It says what occurred, and each of its handlers runs |
+| Public message | A request or an event of a slice, and the response of the request. Other features can use it |
 | Presenter | The state that a view shows, and the operations that the view can start |
 | View | A component that shows one or more presenters |
 | Views root | The component of the full page. It inherits `ViewsRoot` |

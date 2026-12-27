@@ -1,8 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>The rules of Vertical Slice Architecture for the umpire tool.</Description>
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ABox.Umpire" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The rules name the types of the kernel and of its packages. -->
+    <ProjectReference Include="../Kernel/ABox.Vsa.csproj" />
   </ItemGroup>
 </Project>
