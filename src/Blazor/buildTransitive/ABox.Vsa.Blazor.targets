@@ -1,0 +1,6 @@
+<Project>
+  <!-- AppHost imports this build file into the app that it generates for the host Web. -->
+  <ItemGroup>
+    <AppHostBuildFile Include="$(MSBuildThisFileDirectory)WebAssets.targets" Host="Web" />
+  </ItemGroup>
+</Project>

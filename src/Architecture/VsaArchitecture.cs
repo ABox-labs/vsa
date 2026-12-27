@@ -17,20 +17,21 @@ public class VsaArchitecture: Architecture
     protected override void DefinePlacement(Placement placement)
     {
         Placement feature = placement.AddGroup<Feature>(Exclusive);
-        feature.Add<Domain>().Add<SharedDomain>();
-        feature.Add<Infrastructure>();
+        feature.Add<Domain>(Open).Add<SharedDomain>(Open);
+        feature.Add<Infrastructure>(Open);
+        feature.Add<Presenters>(Open);
         feature.AddGroup<Slice>(Exclusive);
 
         Placement plugin = placement.AddGroup<Plugin>(Exclusive);
-        plugin.Add<Domain>().Add<SharedDomain>();
-        plugin.Add<Infrastructure>();
-        plugin.Add<Contracts>();
-        plugin.Add<Handlers>();
+        plugin.Add<Domain>(Open).Add<SharedDomain>(Open);
+        plugin.Add<Infrastructure>(Open);
+        plugin.Add<Contracts>(Open);
+        plugin.Add<Handlers>(Open);
     }
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Feature>().Denies<Feature>().And<Slice>().And<Domain>().And<Infrastructure>().InOther<Feature>();
+        ruleBook.For<Feature>().Denies<Feature>().And<Domain>().And<Infrastructure>().InOther<Feature>();
         ruleBook.For<Feature>().Denies<Plugin>().And<Domain>().And<Infrastructure>().Under<Plugin>();
         ruleBook.For<Plugin>().Denies<Plugin>().And<Domain>().And<Infrastructure>().InOther<Plugin>();
         ruleBook.For<Plugin>().Denies<Feature>().And<Slice>().And<Domain>().And<SharedDomain>().And<Infrastructure>().Under<Feature>();
