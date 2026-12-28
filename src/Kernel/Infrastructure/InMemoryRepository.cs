@@ -1,21 +1,24 @@
+using System.Collections.Concurrent;
 using ABox.Vsa.Domain;
 
 namespace ABox.Vsa.Infrastructure;
 
-public class InMemoryRepository<T, TId>(InMemoryStore<T, TId> store): IRepository<T, TId>
+public class InMemoryRepository<T, TId>: IRepository<T, TId>
     where T : Entity<TId>
     where TId : notnull
 {
+    private static readonly ConcurrentDictionary<TId, T> saved = new();
+
     private readonly Dictionary<TId, T?> changes = new();
 
     public Task<T?> GetAsync(TId id, CancellationToken cancellationToken)
     {
-        return Task.FromResult(store.Entities.TryGetValue(id, out T? entity) ? entity : null);
+        return Task.FromResult(saved.TryGetValue(id, out T? entity) ? entity : null);
     }
 
     public Task<IReadOnlyList<T>> ListAsync(Func<T, bool> where, CancellationToken cancellationToken)
     {
-        return Task.FromResult<IReadOnlyList<T>>([.. store.Entities.Values.Where(where)]);
+        return Task.FromResult<IReadOnlyList<T>>([.. saved.Values.Where(where)]);
     }
 
     public void Add(T entity)
@@ -34,11 +37,11 @@ public class InMemoryRepository<T, TId>(InMemoryStore<T, TId> store): IRepositor
         {
             if(change.Value is null)
             {
-                store.Entities.TryRemove(change.Key, out _);
+                saved.TryRemove(change.Key, out _);
             }
             else
             {
-                store.Entities[change.Key] = change.Value;
+                saved[change.Key] = change.Value;
             }
         }
         changes.Clear();

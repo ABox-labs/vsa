@@ -79,9 +79,9 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
 
 ## Repositories
 
-A handler asks for the `IRepository<T, TId>` of its entity. The app needs no class and no registration for it: the default keeps the entities in memory. Write a class only if the default is not sufficient.
+A handler asks for the `IRepository<T, TId>` of its entity. The app needs no class and no registration for it: the default keeps the saved entities in memory until the process stops. Write a class only if the default is not sufficient.
 
-`Add` and `Remove` apply at `SaveChangesAsync`. To keep them after the app stops, derive from `JsonFileRepository`, and register the class in the installer of the feature:
+`Add` and `Remove` apply at `SaveChangesAsync`. The apps of one process, for example the apps of a test run, share the entities of the default. To keep the entities after the process stops, derive from `JsonFileRepository`, and register the class in the installer of the feature:
 
 ```csharp
 public sealed class NoteRepository(ISerializer serializer): JsonFileRepository<Note, Guid>(serializer, "Data/Notes");

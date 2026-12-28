@@ -36,6 +36,23 @@ public sealed class VsaInstallerTests
     }
 
     [Test]
+    public async Task Default_repository_keeps_saved_entities_after_its_scope()
+    {
+        await using OwnedScope root = Root().Build(new MicrosoftBridge());
+        await using(OwnedScope first = root.CreateChild())
+        {
+            IRepository<Invoice, int> invoices = first.Services.GetRequiredService<IRepository<Invoice, int>>();
+            invoices.Add(new Invoice(3));
+            await invoices.SaveChangesAsync(CancellationToken.None);
+        }
+        await using OwnedScope second = root.CreateChild();
+
+        Invoice? invoice = await second.Services.GetRequiredService<IRepository<Invoice, int>>().GetAsync(3, CancellationToken.None);
+
+        Assert.That(invoice, Is.Not.Null);
+    }
+
+    [Test]
     public void The_app_can_replace_a_repository()
     {
         using OwnedScope root = Root().Build(new MicrosoftBridge());

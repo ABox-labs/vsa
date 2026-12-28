@@ -20,7 +20,6 @@ public sealed class VsaInstaller: Installer
         context.Services.AddPipeline(new PipelineBuilder<IntegrationEvent>());
         context.Services.AddPipeline(new PipelineBuilder<IntegrationEvent>().Where<IBehaviour, Presenter>().AcrossScopes());
         context.Services.AddTypesOf<Presenter>();
-        context.Services.AddSingleton(typeof(InMemoryStore<,>));
         context.Services.AddScoped(typeof(IRepository<,>), typeof(InMemoryRepository<,>));
     }
 }
