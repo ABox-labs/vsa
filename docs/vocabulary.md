@@ -23,6 +23,7 @@ This document gives the one term for each concept of VSA. Read it before you nam
 | Feature | A module with one capability of the app |
 | Plugin | A module that other modules use |
 | Slice | One operation of a feature: a message, its handler and its response |
+| Shared slice | The types that more than one slice of a feature uses: `Slices/Shared` |
 | Layer | A folder with one kind of code in a module, for example `Domain` |
 | Shared domain | The part of a domain that other modules can use: `Domain/Shared` |
 | Contracts | The messages and interfaces that a plugin gives to other modules |

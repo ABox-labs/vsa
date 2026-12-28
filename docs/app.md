@@ -12,6 +12,7 @@ App/
     Domain/Shared/               other modules can use it
     Infrastructure/              files, databases, other systems
     Slices/<Slice>/              one operation: message, handler, response
+    Slices/Shared/               types that more than one slice of the feature uses
     Presenters/                  the state that a view shows
   Plugins/<Plugin>/
     <Plugin>Installer.cs         registers the services of the plugin
@@ -236,21 +237,21 @@ To call the browser, send a request through `IBus`: `AskConfirm`, `CopyText`, `O
 
 | Code in | Must not use |
 |---|---|
-| A feature | The private `Domain`, the `Infrastructure`, the `Presenters` and the installer of another feature |
+| A feature | The private `Domain`, the `Infrastructure`, the `Presenters`, `Slices/Shared` and the installer of another feature |
 | A feature | The slices of another feature, except its requests, their responses and its events |
 | A feature | The `Infrastructure`, the private `Domain` and the installer of a plugin |
 | A plugin | A feature |
 | A plugin | The same private parts of another plugin |
 | A folder of a feature or a plugin | An installer, also the one of its own module |
-| `Domain` | `Infrastructure`, `Slices`, `Presenters`, `Contracts`, `Handlers` |
+| `Domain` | `Infrastructure`, `Slices`, `Slices/Shared`, `Presenters`, `Contracts`, `Handlers` |
 | `Domain/Shared` | The other types of `Domain` |
-| `Infrastructure` | `Slices`, `Presenters`, `Handlers` |
-| `Slices` | `Presenters` |
+| `Infrastructure` | `Slices`, `Slices/Shared`, `Presenters`, `Handlers` |
+| `Slices`, `Slices/Shared` | `Presenters` |
 | `Presenters`, `Contracts` | The private `Domain`, `Infrastructure`, `Handlers` |
 | `Views` | The private `Domain`, `Infrastructure` |
 | A feature | A pipeline or a behavior of its own. A handler and a presenter are permitted |
 
-A feature or a plugin has no other folders than the ones in the structure. `Domain`, `Domain/Shared`, `Infrastructure`, `Presenters`, `Contracts`, `Handlers` and `Views` can have subfolders, for example `Domain/Prices/`.
+A feature or a plugin has no other folders than the ones in the structure. `Domain`, `Domain/Shared`, `Slices/Shared`, `Infrastructure`, `Presenters`, `Contracts`, `Handlers` and `Views` can have subfolders, for example `Domain/Prices/`.
 
 | Part | Must have |
 |---|---|
@@ -264,7 +265,7 @@ A feature or a plugin has no other folders than the ones in the structure. `Doma
 - The rule for the number of handlers skips a message that a package handles, for example a record that derives from `JsRequest<T>`.
 - A response is the response type of a request in the same namespace. If a response contains other types of the feature, put them in `Domain/Shared`.
 
-A slice can own a command and its event, but the handler of the event goes in another slice.
+A slice can own a command and its event, but the handler of the event goes in another slice. `Slices/Shared` is not a slice, so it needs no handler.
 
 A type outside `Features/`, `Plugins/` and `Views/` gets no check. To get a finding for it, add this line to `.umpireconfig`: `umpire.architecture.default_unplaced_type = denied`.
 
@@ -283,7 +284,7 @@ public sealed class ShopArchitecture: VsaArchitecture
 }
 ```
 
-Override `DefinePlacement` in the same way to add or replace folders.
+Override `DefinePlacement` in the same way to add or replace folders. Other features and plugins cannot use a folder that you add to a feature or a plugin.
 
 ## Limits
 

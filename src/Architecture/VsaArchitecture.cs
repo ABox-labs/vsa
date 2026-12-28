@@ -26,40 +26,40 @@ public class VsaArchitecture: Architecture
     {
         placement.Add<Views>(Open);
 
-        Placement feature = placement.AddGroup<Feature>(Exclusive);
+        Placement feature = placement.AddGroup<Feature>(Closed);
         feature.Add<Domain>(Open).Add<SharedDomain>(Open);
         feature.Add<Infrastructure>(Open);
         feature.Add<Presenters>(Open);
         feature.AddGroup<Slice>(Open).Add<PublicMessage>();
+        feature.Add<SharedSlice>(Open);
 
-        Placement plugin = placement.AddGroup<Plugin>(Exclusive);
+        Placement plugin = placement.AddGroup<Plugin>(Closed);
         plugin.Add<Domain>(Open).Add<SharedDomain>(Open);
         plugin.Add<Infrastructure>(Open);
         plugin.Add<Contracts>(Open);
         plugin.Add<Handlers>(Open);
 
-        placement.For<Feature>().Has<Installer>(AtMostOne);
-        placement.For<Plugin>().Has<Installer>(One);
+        placement.For<Feature>(Own).Has<Installer>(AtMostOne);
+        placement.For<Plugin>(Own).Has<Installer>(One);
         placement.For<Slice>().Has<IHandler>();
         placement.For<Slice>().HasOneKindOfMessage();
     }
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Feature>().Denies<Feature>().And<Domain>().And<Infrastructure>().And<Presenters>().InOther<Feature>();
-        ruleBook.For<Feature>().Denies<Slice>().InOther<Feature>().Except<PublicMessage>();
-        ruleBook.For<Feature>().Denies<Plugin>().And<Domain>().And<Infrastructure>().Under<Plugin>();
-        ruleBook.For<Plugin>().Denies<Plugin>().And<Domain>().And<Infrastructure>().InOther<Plugin>();
-        ruleBook.For<Plugin>().Denies<Feature>().And<Slice>().And<Domain>().And<SharedDomain>().And<Infrastructure>().And<Presenters>().Under<Feature>();
-        ruleBook.For<Domain>().Or<Infrastructure>().Or<Slice>().Or<Presenters>().Or<Contracts>().Or<Handlers>().Denies<Feature>().And<Plugin>();
+        ruleBook.For<Feature>().Denies<Feature>().InOther<Feature>().Except<PublicMessage>().And<SharedDomain>();
+        ruleBook.For<Feature>().Denies<Plugin>().Except<Contracts>().And<Handlers>().And<SharedDomain>();
+        ruleBook.For<Plugin>().Denies<Plugin>().InOther<Plugin>().Except<Contracts>().And<Handlers>().And<SharedDomain>();
+        ruleBook.For<Plugin>().Denies<Feature>();
+        ruleBook.For<Domain>().Or<Infrastructure>().Or<Slice>().Or<SharedSlice>().Or<Presenters>().Or<Contracts>().Or<Handlers>().Denies<Installer>();
 
-        ruleBook.For<Domain>().Denies<Infrastructure>().And<Slice>().And<Presenters>().And<Contracts>().And<Handlers>();
-        ruleBook.For<SharedDomain>().Denies<Domain>();
+        ruleBook.For<Domain>().Denies<Infrastructure>().And<Slice>().And<SharedSlice>().And<Presenters>().And<Contracts>().And<Handlers>();
+        ruleBook.For<SharedDomain>().Denies<Domain>(Own);
         ruleBook.For<SharedDomain>().Are(Immutable);
-        ruleBook.For<Infrastructure>().Denies<Slice>().And<Presenters>().And<Handlers>();
-        ruleBook.For<Slice>().Denies<Presenters>();
-        ruleBook.For<Presenters>().Or<Contracts>().Denies<Domain>().And<Infrastructure>().And<Handlers>();
-        ruleBook.For<Views>().Denies<Domain>().And<Infrastructure>();
+        ruleBook.For<Infrastructure>().Denies<Slice>().And<SharedSlice>().And<Presenters>().And<Handlers>();
+        ruleBook.For<Slice>().Or<SharedSlice>().Denies<Presenters>();
+        ruleBook.For<Presenters>().Or<Contracts>().Denies<Domain>(Own).And<Infrastructure>().And<Handlers>();
+        ruleBook.For<Views>().Denies<Domain>(Own).And<Infrastructure>();
 
         ruleBook.For<Feature>().Denies<IBehaviour>().Except<IHandler>().And<Presenter>();
         ruleBook.For<Feature>().Denies<PipelineBuilder>();
