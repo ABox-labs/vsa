@@ -55,7 +55,7 @@ A feature or a plugin registers its services in an `Installer` of [`ABox.Composi
    {
        protected override void Install(InstallContext context)
        {
-           context.Scoped<IRepository<Note, Guid>, NoteFile>();
+           context.Scoped<IRepository<Note, Guid>, NoteRepository>();
        }
    }
    ```
@@ -79,7 +79,9 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
 
 ## Repositories
 
-`IRepository<T, TId>` keeps its entities in memory if the app registers nothing. `Add` and `Remove` apply at `SaveChangesAsync`. To keep them after the app stops, derive from `JsonFileRepository`, and register the class in the installer of the feature:
+A handler asks for the `IRepository<T, TId>` of its entity. The app needs no class and no registration for it: the default keeps the entities in memory. Write a class only if the default is not sufficient.
+
+`Add` and `Remove` apply at `SaveChangesAsync`. To keep them after the app stops, derive from `JsonFileRepository`, and register the class in the installer of the feature:
 
 ```csharp
 public sealed class NoteRepository(ISerializer serializer): JsonFileRepository<Note, Guid>(serializer, "Data/Notes");

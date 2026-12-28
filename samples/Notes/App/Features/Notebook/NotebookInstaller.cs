@@ -9,6 +9,6 @@ public sealed class NotebookInstaller: Installer
 {
     protected override void Install(InstallContext context)
     {
-        context.Scoped<IRepository<Note, Guid>, NoteFile>();
+        context.Scoped<IRepository<Note, Guid>, NoteRepository>();
     }
 }
