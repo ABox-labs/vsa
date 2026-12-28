@@ -3,11 +3,11 @@ using ABox.Vsa.Domain;
 
 namespace ABox.Vsa.Infrastructure;
 
-public class JsonFileRepository<T, TId>(ISerializer serializer, string folder): IRepository<T, TId>
+public class JsonFileRepository<T, TId>(ISerializer serializer, string? folder = null): IRepository<T, TId>
     where T : Entity<TId>
     where TId : notnull
 {
-    private readonly JsonFolder<T, TId> files = JsonFolder<T, TId>.Of(serializer, folder);
+    private readonly JsonFolder<T, TId> files = JsonFolder<T, TId>.Of(serializer, folder ?? Path.Combine("Data", typeof(T).FullName!));
     private readonly Dictionary<TId, T?> changes = new();
 
     public Task<T?> GetAsync(TId id, CancellationToken cancellationToken)
