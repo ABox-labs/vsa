@@ -19,7 +19,7 @@ src/Kernel/                    src/Architecture/
   VsaInstaller                   VsaArchitecture
   Domain/                        Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
   Infrastructure/                            Infrastructure, Presenters, Contracts, Handlers,
-                                             PublicMessage
+                                             PublicMessage, SharedSlice, Views
   Messages/                      Messages/   the evaluators of VSA and their steps
   Presenters/                  src/Blazor/
                                  BlazorInstaller

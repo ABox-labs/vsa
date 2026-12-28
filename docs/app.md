@@ -12,11 +12,13 @@ App/
     Domain/Shared/               other modules can use it
     Infrastructure/              files, databases, other systems
     Slices/<Slice>/              one operation: message, handler, response
+    Slices/Shared/               types that more than one slice of the feature uses
     Presenters/                  the state that a view shows
   Plugins/<Plugin>/
     <Plugin>Installer.cs         registers the services of the plugin
     Contracts/  Handlers/        what other modules can use
     Domain/  Infrastructure/     private to the plugin
+  Views/                         the Blazor components
 ```
 
 A feature or a plugin registers its services in an `Installer` of [`ABox.Composition`](https://github.com/ABox-labs/core/blob/main/src/Composition/Core/README.md). The app detects all installers, also `VsaInstaller`, so it has no setup code. The installers of the app run last, so they can replace a service of VSA.
@@ -180,7 +182,7 @@ public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCr
    ```
 
 2. Add the host `Web` to `apphost.json`. If the app has more hosts, set `APPHOST_HOST=Web` to start this one.
-3. Put the components in `Views/`. The page root inherits `ViewsRoot`, and an app has one:
+3. Put the components in `App/Views/`. The page root inherits `ViewsRoot`, and an app has one:
 
    ```razor
    @inherits ViewsRoot
@@ -235,23 +237,27 @@ To call the browser, send a request through `IBus`: `AskConfirm`, `CopyText`, `O
 
 | Code in | Must not use |
 |---|---|
-| A feature | The private `Domain`, the `Infrastructure` and the installer of another feature |
+| A feature | The private `Domain`, the `Infrastructure`, the `Presenters`, `Slices/Shared` and the installer of another feature |
 | A feature | The slices of another feature, except its requests, their responses and its events |
 | A feature | The `Infrastructure`, the private `Domain` and the installer of a plugin |
 | A plugin | A feature |
 | A plugin | The same private parts of another plugin |
-| `Domain` | `Infrastructure`, `Slices`, `Handlers` |
+| A folder of a feature or a plugin | An installer, also the one of its own module |
+| `Domain` | `Infrastructure`, `Slices`, `Slices/Shared`, `Presenters`, `Contracts`, `Handlers` |
 | `Domain/Shared` | The other types of `Domain` |
-| `Infrastructure` | `Slices`, `Handlers` |
+| `Infrastructure` | `Slices`, `Slices/Shared`, `Presenters`, `Handlers` |
+| `Slices`, `Slices/Shared` | `Presenters` |
+| `Presenters`, `Contracts` | The private `Domain`, `Infrastructure`, `Handlers` |
+| `Views` | The private `Domain`, `Infrastructure` |
 | A feature | A pipeline or a behavior of its own. A handler and a presenter are permitted |
 
-A feature or a plugin has no other folders than the ones in the structure. `Domain`, `Domain/Shared`, `Infrastructure`, `Presenters`, `Contracts` and `Handlers` can have subfolders, for example `Domain/Prices/`.
+A feature or a plugin has no other folders than the ones in the structure. `Domain`, `Domain/Shared`, `Slices/Shared`, `Infrastructure`, `Presenters`, `Contracts`, `Handlers` and `Views` can have subfolders, for example `Domain/Prices/`.
 
 | Part | Must have |
 |---|---|
 | A feature | One installer at most, and no other type directly in its folder |
 | A plugin | One installer, and no other type directly in its folder |
-| A slice | One handler or more |
+| A slice | One handler or more, all for one kind of message: commands, requests or events |
 | A type in `Domain/Shared` | No field, property or event that can change |
 | A command | The kind `record` |
 | A command or a request | One handler, in the slice of the message |
@@ -259,7 +265,9 @@ A feature or a plugin has no other folders than the ones in the structure. `Doma
 - The rule for the number of handlers skips a message that a package handles, for example a record that derives from `JsRequest<T>`.
 - A response is the response type of a request in the same namespace. If a response contains other types of the feature, put them in `Domain/Shared`.
 
-A type outside `Features/` and `Plugins/` gets no check. To get a finding for it, add this line to `.umpireconfig`: `umpire.architecture.default_unplaced_type = denied`.
+A slice can own a command and its event, but the handler of the event goes in another slice. `Slices/Shared` is not a slice, so it needs no handler.
+
+A type outside `Features/`, `Plugins/` and `Views/` gets no check. To get a finding for it, add this line to `.umpireconfig`: `umpire.architecture.default_unplaced_type = denied`.
 
 ## Add rules of your own
 
@@ -276,13 +284,12 @@ public sealed class ShopArchitecture: VsaArchitecture
 }
 ```
 
-Override `DefinePlacement` in the same way to add or replace folders.
+Override `DefinePlacement` in the same way to add or replace folders. Other features and plugins cannot use a folder that you add to a feature or a plugin.
 
 ## Limits
 
-- `Presenters` has a place, but no rules of its own.
 - Umpire has no rule for internal access.
-- A slice can have more than one kind of message, and subfolders. No rule examines this.
-- `Views/` is outside `App/`, so no rule examines it.
+- A slice can have subfolders. No rule examines them.
+- The rules for views apply only to the folder `Views/` in the root of the app, for example `App/Views/`.
 - An event with no handler gives the error `message.no_handler`.
 - The kernel has no settings for a feature and no test helpers.
