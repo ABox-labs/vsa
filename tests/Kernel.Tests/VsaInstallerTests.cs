@@ -63,6 +63,36 @@ public sealed class VsaInstallerTests
         Assert.That(receipts, Is.TypeOf<ReceiptFile>());
     }
 
+    [Test]
+    public async Task The_app_can_use_json_for_all_repositories()
+    {
+        string folder = Path.Combine("Data", typeof(Invoice).FullName!);
+        ServiceCollection services = new();
+        Root().InstallTo(services);
+        services.AddScoped(typeof(IRepository<,>), typeof(JsonFileRepository<,>));
+        await using ServiceProvider provider = services.BuildServiceProvider();
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        IRepository<Invoice, int> invoices = scope.ServiceProvider.GetRequiredService<IRepository<Invoice, int>>();
+
+        try
+        {
+            invoices.Add(new Invoice(4));
+            await invoices.SaveChangesAsync(CancellationToken.None);
+
+            using(Assert.EnterMultipleScope())
+            {
+                Assert.That(Path.Combine(folder, "4.json"), Does.Exist);
+                Assert.That(
+                    scope.ServiceProvider.GetRequiredService<IRepository<Receipt, int>>(),
+                    Is.TypeOf<ReceiptFile>());
+            }
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
     private static CompositionRoot Root()
     {
         return new CompositionRoot().Detect(typeof(VsaInstallerTests).Assembly);

@@ -55,7 +55,7 @@ A feature or a plugin registers its services in an `Installer` of [`ABox.Composi
    {
        protected override void Install(InstallContext context)
        {
-           context.Scoped<IRepository<Note, Guid>, NoteRepository>();
+           context.Scoped<IRepository<Note, Guid>, JsonFileRepository<Note, Guid>>();
        }
    }
    ```
@@ -79,17 +79,29 @@ Result<ListNotesResponse> notes = await scope.Services.GetRequiredService<IBus>(
 
 ## Repositories
 
-A handler asks for the `IRepository<T, TId>` of its entity. The app needs no class and no registration for it: the default keeps the saved entities in memory until the process stops. Write a class only if the default is not sufficient.
+A handler asks for the `IRepository<T, TId>` of its entity. `Add` and `Remove` apply at `SaveChangesAsync`. VSA has two repositories, and each one works for any entity with no class in the app:
 
-`Add` and `Remove` apply at `SaveChangesAsync`. The apps of one process, for example the apps of a test run, share the entities of the default. To keep the entities after the process stops, derive from `JsonFileRepository`, and register the class in the installer of the feature:
+| Repository | Keeps the saved entities | Registration |
+|---|---|---|
+| `InMemoryRepository` | Until the process stops. The apps of one process, for example the apps of a test run, share them. | None: it is the default |
+| `JsonFileRepository` | In JSON files | In an installer of the app |
+
+To use JSON for one entity, register it in the installer of the feature:
 
 ```csharp
-public sealed class NoteRepository(ISerializer serializer): JsonFileRepository<Note, Guid>(serializer, "Data/Notes");
-
-context.Scoped<IRepository<Note, Guid>, NoteRepository>();
+context.Scoped<IRepository<Note, Guid>, JsonFileRepository<Note, Guid>>();
 ```
 
-- Each entity is one file, and its name is the ID. Give each entity type its own folder.
+To use JSON for all entities, register it in an installer in the folder `App/`:
+
+```csharp
+context.Services.AddScoped(typeof(IRepository<,>), typeof(JsonFileRepository<,>));
+```
+
+The rules of `JsonFileRepository`:
+
+- Each entity is one file, and its name is the ID.
+- The folder is `Data/<full name of the entity type>`. For a different folder, derive from the class and give the folder to its constructor. Give each entity type its own folder.
 - A folder that is not a full path starts at the working folder of the app.
 - The repositories of one app share a cache for each folder. So only one process can write to the folder.
 - `ListAsync` does not keep the order of `Add`.

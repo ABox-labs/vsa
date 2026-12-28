@@ -41,7 +41,7 @@ dotnet build
 dotnet run --no-build -- notebook create-note --text hello
 output=$(dotnet run --no-build -- notebook list-notes)
 [[ "$output" == *hello* ]] || fail "The app did not list its note: $output"
-[ -d Data/Notes ] || fail "The app did not use the repository of its installer."
+[ -d Data/Notes.App.Features.Notebook.Domain.Note ] || fail "The app did not use the repository of its installer."
 
 leaked=$(find bin obj/host -name 'ABox.Umpire.dll' -o -name 'ABox.Vsa.Rules.dll')
 [ -z "$leaked" ] || fail "The rules are in the output of the app: $leaked"
@@ -49,8 +49,8 @@ leaked=$(find bin obj/host -name 'ABox.Umpire.dll' -o -name 'ABox.Vsa.Rules.dll'
 dotnet tool restore
 dotnet umpire validate || fail "The rules refuse the sample."
 
-# The domain must not use the infrastructure.
-echo 'public sealed record Broken(Notes.App.Features.Notebook.Infrastructure.NoteRepository Notes);' > App/Features/Notebook/Domain/Broken.cs
+# The domain must not use a slice.
+echo 'public sealed record Broken(Notes.App.Features.Notebook.Slices.ListNotes.ListNotesResponse Notes);' > App/Features/Notebook/Domain/Broken.cs
 code=0
 output=$(dotnet umpire validate) || code=$?
 [ "$code" = 1 ] && [[ "$output" == *UMP001* ]] || fail "The rules did not find the broken use. Exit code $code: $output"
