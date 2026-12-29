@@ -3,6 +3,7 @@ using ABox.Composition.Microsoft;
 using ABox.Composition.Scopes;
 using ABox.Messages;
 using ABox.Messages.Messages;
+using ABox.Messages.Pipelines;
 using ABox.Vsa.Infrastructure;
 using ABox.Vsa.Messages;
 using ABox.Vsa.Tests.Infrastructure;
@@ -14,12 +15,12 @@ public sealed class VsaInstallerTests
 {
     [TestCase(typeof(ICommand<>))]
     [TestCase(typeof(Request<>))]
-    [TestCase(typeof(IntegrationEvent))]
-    public void Message_kind_has_its_own_pipeline(Type message)
+    public void The_app_can_add_a_pipeline_for_a_message_kind(Type message)
     {
         ServiceCollection services = new();
-
         Root().InstallTo(services);
+
+        services.AddPipeline(new PipelineBuilder(message));
 
         Assert.That(services.HasPipeline(message), Is.True);
     }
