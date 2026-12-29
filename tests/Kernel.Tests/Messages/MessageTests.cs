@@ -32,7 +32,7 @@ public sealed class MessageTests
         using(Assert.EnterMultipleScope())
         {
             Assert.That(result.IsSuccess, Is.True);
-            Assert.That(log, Is.EquivalentTo(new[] { nameof(BillOrder), nameof(ShipOrder) }));
+            Assert.That(log, Is.EquivalentTo(new[] { nameof(BillOrder), nameof(ShipOrder), nameof(OrderScreen) }));
         }
     }
 
