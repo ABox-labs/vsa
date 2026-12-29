@@ -1,3 +1,0 @@
-# The service container makes these types.
-[{CircuitScope,ViewEndpoints}.cs]
-dotnet_diagnostic.CA1812.severity = none

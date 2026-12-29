@@ -18,7 +18,7 @@ App/
     <Plugin>Installer.cs         registers the services of the plugin
     Contracts/  Handlers/        what other modules can use
     Domain/  Infrastructure/     private to the plugin
-  Views/                         the Blazor components
+  Views/                         the components that show presenters
 ```
 
 A feature or a plugin registers its services in an `Installer` of [`ABox.Composition`](https://github.com/ABox-labs/core/blob/main/src/Composition/Core/README.md). The app detects all installers, also `VsaInstaller`, so it has no setup code. The installers of the app run last, so they can replace a service of VSA.
@@ -179,60 +179,7 @@ public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCr
 
 ## Views
 
-`ABox.Vsa.Blazor` shows presenters in Blazor components that run on the server. The app stays a library, and AppHost generates the web project.
-
-1. Change the SDK of the project to `Microsoft.NET.Sdk.Razor`, and add the package:
-
-   ```xml
-   <Project Sdk="Microsoft.NET.Sdk.Razor">
-     <Sdk Name="ABox.AppHost.Wrapper" Version="<version>" />
-     <PropertyGroup>
-       <TargetFramework>net10.0</TargetFramework>
-     </PropertyGroup>
-     <ItemGroup>
-       <PackageReference Include="ABox.Vsa.Blazor" Version="<version>" />
-     </ItemGroup>
-   </Project>
-   ```
-
-2. Add the host `Web` to `apphost.json`. If the app has more hosts, set `APPHOST_HOST=Web` to start this one.
-3. Put the components in `App/Views/`. The page root inherits `ViewsRoot`, and an app has one:
-
-   ```razor
-   @inherits ViewsRoot
-   <!DOCTYPE html>
-   <html>
-   <head><base href="/" /></head>
-   <body>
-       <Routes @rendermode="InteractiveServer" />
-       <script src="_framework/blazor.web.js"></script>
-   </body>
-   </html>
-   ```
-
-   `Routes` is the component with the `Router` of Blazor. `_Imports.razor` needs these lines:
-
-   ```razor
-   @using Microsoft.AspNetCore.Components.Routing
-   @using Microsoft.AspNetCore.Components.Web
-   @using static Microsoft.AspNetCore.Components.Web.RenderMode
-   @using ABox.Vsa.Blazor.Views
-   ```
-
-4. A page injects the presenter and gives it to its components. A component of one presenter inherits `PresenterComponent<T>`:
-
-   ```razor
-   @inherits PresenterComponent<NotebookPresenter>
-   <button disabled="@Presenter.Create.Busy" @onclick="@(() => Presenter.CreateAsync("hello"))">Add</button>
-   ```
-
-   A component of more presenters inherits `PresenterWatcher` and calls `Watch(first, second)`.
-
-5. To publish, use the generated project: `dotnet publish obj/host/<App>.Host.csproj -o out`. The output also contains the `.json` files of the project folder, so keep the data of the app in another folder.
-
-If you write the web project yourself, use `Microsoft.NET.Sdk.Web`, and set `RequiresAspNetWebAssets` to `true`.
-
-To call the browser, send a request through `IBus`: `AskConfirm`, `CopyText`, `OpenTab`, `ReadLocal` or `WriteLocal`. For another function, derive a record from `JsRequest<T>`. Outside a view, the result is an error.
+A view shows presenters, and it uses one view technology. VSA has no view code: each view technology has its own repository. For Blazor, read the [views guide](https://github.com/ABox-labs/vsa-blazor/blob/main/docs/views.md) of `ABox.Vsa.Blazor`.
 
 ## Check an app
 
@@ -276,7 +223,7 @@ A feature or a plugin has no other folders than the ones in the structure. `Doma
 | A command | The kind `record` |
 | A command or a request | One handler, in the slice of the message |
 
-- The rule for the number of handlers skips a message that a package handles, for example a record that derives from `JsRequest<T>`.
+- The rule for the number of handlers skips a message that a package handles, for example a browser request of `ABox.Vsa.Blazor`.
 - A response is the response type of a request in the same namespace. If a response contains other types of the feature, put them in `Domain/Shared`.
 
 A slice can own a command and its event, but the handler of the event goes in another slice. `Slices/Shared` is not a slice, so it needs no handler.
