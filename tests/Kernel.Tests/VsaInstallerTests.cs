@@ -15,6 +15,7 @@ public sealed class VsaInstallerTests
 {
     [TestCase(typeof(ICommand<>))]
     [TestCase(typeof(Request<>))]
+    [TestCase(typeof(IntegrationEvent))]
     public void The_app_can_add_a_pipeline_for_a_message_kind(Type message)
     {
         ServiceCollection services = new();

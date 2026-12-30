@@ -79,7 +79,7 @@ When you add a project, add its row to `docs/map.md`.
 | A check that Umpire does not have, and that only VSA needs | `src/Architecture/Messages/` |
 | A folder of an app | `src/Architecture/Concepts/` and `DefinePlacement` |
 | A denied use | `DefineRules` in `VsaArchitecture` |
-| A kind of message that only a VSA app has, and its pipeline | `src/Kernel/Messages/` and `VsaInstaller` |
+| A kind of message that only a VSA app has | `src/Kernel/Messages/` |
 | All other parts of messages, the type scan or the composition root | `ABox-labs/core` |
 | A host, or the start of an app | `ABox-labs/apphost` |
 | A kind of rule that Umpire does not have | `ABox-labs/umpire` |
