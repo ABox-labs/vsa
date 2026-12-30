@@ -174,7 +174,7 @@ public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCr
 - The app detects each presenter. Each scope has its own instance.
 - `Run` sets `Busy` and `Error` of an `OpState`, and tells the view.
 - End a handler with `Show()`, so that the view shows the change.
-- An event reaches the presenters of its scope and of each scope that called `JoinRouter()`, for example each open browser tab. All other handlers run one time, in the scope of the sender.
+- An event reaches only the handlers and presenters in the scope of the sender. For example, an event of one browser tab does not reach the presenters of another tab.
 - A command and its event can bring the same change. Make the handler safe for that, for example replace by ID.
 
 ## Views
