@@ -65,6 +65,7 @@ public class VsaArchitecture: Architecture
         ruleBook.For<Infrastructure>().Denies<Slice>().And<SharedSlice>().And<Presenters>().And<Handlers>();
         ruleBook.For<Slice>().Or<SharedSlice>().Denies<Presenters>();
         ruleBook.For<Slice>().Or<Presenters>().Denies<IHandler>().Under<Slice>();
+        ruleBook.For<Presenters>().Or<IMessage>().Denies<Slice>().InOther<Feature>();
         ruleBook.For<SharedSlice>().Denies<Slice>();
         ruleBook.For<SharedSlice>().Or<Presenters>().Or<Contracts>().Denies<Domain>(Direct).And<Infrastructure>().And<Handlers>();
         ruleBook.For<IMessage>().Denies<Domain>(Direct).And<Infrastructure>();

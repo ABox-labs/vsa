@@ -135,7 +135,7 @@ For another store, implement `IRepository`.
   Result sent = await bus.Send(new NoteCreated(note.Id), envelope.Cancellation);
   ```
 
-- Put a message in the slice that owns it. Another feature uses only the requests and the events of a feature.
+- Put a message in the slice that owns it. The handlers and hooks of another feature can use its requests and events, and no other part of the slice.
 - The key of a command is its name on each host. Give it the feature and the slice:
 
   ```csharp
@@ -209,6 +209,7 @@ A view shows presenters, and it uses one view technology. VSA has no view code: 
 | `Infrastructure` | `Slices`, `Slices/Shared`, `Presenters`, `Handlers` |
 | `Slices`, `Slices/Shared` | `Presenters` |
 | `Slices`, `Presenters` | A handler class of a slice. Send its message |
+| `Presenters`, a message | The slices of another feature, also their requests and events |
 | `Slices/Shared` | The slices |
 | `Slices/Shared`, `Presenters`, `Contracts` | The private `Domain`, `Infrastructure`, `Handlers` |
 | A message | The private `Domain`, `Infrastructure` |
