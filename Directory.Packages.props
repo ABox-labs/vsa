@@ -11,6 +11,10 @@
     <!-- Keep it the same as ABox.Umpire.Host in .config/dotnet-tools.json. -->
     <PackageVersion Include="ABox.Umpire" Version="0.1.0-preview.17" />
   </ItemGroup>
+  <!-- The generator of the sample Library. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+  </ItemGroup>
   <!-- The tests. -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />

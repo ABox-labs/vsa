@@ -1,0 +1,3 @@
+[*.cs]
+# The type scan makes the handlers, so they can be internal. The analyzer does not see the scan.
+dotnet_diagnostic.CA1812.severity = none

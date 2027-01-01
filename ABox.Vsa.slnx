@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/samples/">
+    <Project Path="samples/Library/Blog/Blog.csproj" />
+    <Project Path="samples/Library/Prose/Prose.csproj" />
+    <Project Path="samples/Library/Steps/Prose.Steps.csproj" />
     <Project Path="samples/Notes/Notes.csproj" />
   </Folder>
   <Folder Name="/src/">
