@@ -1,5 +1,8 @@
 using ABox.Composition.Installers;
 using ABox.Messages.Behaviours;
+using ABox.Messages.Behaviours.Hooks;
+using ABox.Messages.Behaviours.Validators;
+using ABox.Messages.Bus;
 using ABox.Messages.Handlers;
 using ABox.Messages.Messages;
 using ABox.Messages.Pipelines;
@@ -43,26 +46,33 @@ public class VsaArchitecture: Architecture
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Slice>().Has<IHandler>(One);
-        ruleBook.For(typeof(Message<>), !Abstract).Under<Slice>().Or<Plugin>().IsGenericArgumentOf<IHandler>(One);
+        ruleBook.For<Slice>().Except<IValidator>().Has<IBehaviour>(One);
+        ruleBook.For(typeof(Message<>), !Abstract).Under<Slice>().IsGenericArgumentOf<IHandler>(One);
         ruleBook.For<IHandler>().Under<Feature>().HasGenericArgument(typeof(Message<>), Optional).InSame<Slice>();
         ruleBook.For<ICommand>().Are(Record);
+        ruleBook.For<IBeforeHook>().Or<IAfterHook>().NameEndsWith("Hook");
 
         ruleBook.For<Feature>().Denies<Feature>().InOther<Feature>().Except<SharedDomain>().And<IntegrationEvent>().And(typeof(Request<>)).ExceptGenericArgumentOf(typeof(Request<>));
         ruleBook.For<Feature>().Denies<Plugin>().Except<Contracts>().And<Handlers>().And<SharedDomain>();
         ruleBook.For<Plugin>().Denies<Plugin>().InOther<Plugin>().Except<Contracts>().And<Handlers>().And<SharedDomain>();
         ruleBook.For<Plugin>().Denies<Feature>();
+        ruleBook.For<Feature>().Or<Plugin>().Denies<Views>();
         ruleBook.For<Domain>().Or<Infrastructure>().Or<Slice>().Or<SharedSlice>().Or<Presenters>().Or<Contracts>().Or<Handlers>().Denies<Installer>();
 
-        ruleBook.For<Domain>().Denies<Infrastructure>().And<Slice>().And<SharedSlice>().And<Presenters>().And<Contracts>().And<Handlers>();
+        ruleBook.For<Domain>().Denies<Infrastructure>().And<Slice>().And<SharedSlice>().And<Presenters>().And<Contracts>().And<Handlers>().And<IMessage>().And<IBus>();
         ruleBook.For<SharedDomain>().Denies<Domain>(Direct);
         ruleBook.For<SharedDomain>().Are(Immutable);
         ruleBook.For<Infrastructure>().Denies<Slice>().And<SharedSlice>().And<Presenters>().And<Handlers>();
         ruleBook.For<Slice>().Or<SharedSlice>().Denies<Presenters>();
-        ruleBook.For<Presenters>().Or<Contracts>().Denies<Domain>(Direct).And<Infrastructure>().And<Handlers>();
-        ruleBook.For<Views>().Denies<Domain>(Direct).And<Infrastructure>();
+        ruleBook.For<Slice>().Or<Presenters>().Denies<IHandler>().Under<Slice>();
+        ruleBook.For<SharedSlice>().Denies<Slice>();
+        ruleBook.For<SharedSlice>().Or<Presenters>().Or<Contracts>().Denies<Domain>(Direct).And<Infrastructure>().And<Handlers>();
+        ruleBook.For<IMessage>().Denies<Domain>(Direct).And<Infrastructure>();
+        ruleBook.For<IValidator>().Denies<Infrastructure>();
+        ruleBook.For<IValidator>().Denies<Slice>().InOther<Slice>();
+        ruleBook.For<Views>().Denies<Domain>(Direct).And<Infrastructure>().And<Slice>().And<SharedSlice>();
 
-        ruleBook.For<Feature>().Denies<IBehaviour>().Except<IHandler>().And<Presenter>();
+        ruleBook.For<Feature>().Denies<IBehaviour>().Except<IHandler>().And<Presenter>().And<IValidator>().And<IBeforeHook>().And<IAfterHook>();
         ruleBook.For<Feature>().Denies<PipelineBuilder>();
     }
 }
