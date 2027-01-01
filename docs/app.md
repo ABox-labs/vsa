@@ -218,23 +218,30 @@ A feature or a plugin has no other folders than the ones in the structure. `Doma
 |---|---|
 | A feature | One installer at most, and no other type directly in its folder |
 | A plugin | One installer, and no other type directly in its folder |
-| A slice | One handler or more, all for one kind of message: commands, requests or events |
+| A slice | One handler, for a command, a request or an event |
 | A type in `Domain/Shared` | No field, property or event that can change |
 | A command | The kind `record` |
-| A command or a request | One handler, in the slice of the message |
+| A command or a request in a slice | One handler, in the same slice |
+| A command or a request in a plugin | One handler |
 
-- The rule for the number of handlers skips a message that a package handles, for example a browser request of `ABox.Vsa.Blazor`.
-- A response is the response type of a request in the same namespace. If a response contains other types of the feature, put them in `Domain/Shared`.
+- No rule counts the handlers of a message in another folder of a feature. Put a message that a package handles there, for example a browser request of `ABox.Vsa.Blazor` in `Presenters`.
+- A response is a type that a request names as its type argument. If a response contains other types of the feature, put them in `Domain/Shared`.
 
 A slice can own a command and its event, but the handler of the event goes in another slice. `Slices/Shared` is not a slice, so it needs no handler.
 
-A type outside `Features/`, `Plugins/` and `Views/` gets no check. To get a finding for it, add this line to `.umpireconfig`: `umpire.architecture.default_unplaced_type = denied`.
+A type outside `Features/`, `Plugins/` and `Views/` gets no check. To get a finding for it, add this line to `.umpireconfig`: `umpire.architecture.default_unplaced_type = denied`. With this line, a type in a subfolder such as `Domain/Prices/` also gives a finding.
 
 ## Add rules of your own
 
 Derive a class from `VsaArchitecture`, and put its name in `.umpireconfig`. Call `base` to keep the VSA rules.
 
 ```csharp
+using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Relations.Steps;
+using ABox.Umpire.Architectures.Rules;
+using ABox.Vsa.Rules;
+using ABox.Vsa.Rules.Concepts;
+
 public sealed class ShopArchitecture: VsaArchitecture
 {
     protected override void DefineRules(RuleBook ruleBook)

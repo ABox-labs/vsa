@@ -9,7 +9,7 @@
     <PackageVersion Include="ABox.Messages" Version="0.2.0-preview.1" />
     <PackageVersion Include="ABox.Serialization" Version="0.2.0-preview.1" />
     <!-- Keep it the same as ABox.Umpire.Host in .config/dotnet-tools.json. -->
-    <PackageVersion Include="ABox.Umpire" Version="0.1.0-preview.17" />
+    <PackageVersion Include="ABox.Umpire" Version="0.2.0-preview.2" />
   </ItemGroup>
   <!-- The tests. -->
   <ItemGroup>
