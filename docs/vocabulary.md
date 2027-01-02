@@ -29,6 +29,7 @@ This document gives the one term for each concept of VSA. Read it before you nam
 | Contracts | The messages and interfaces that a plugin gives to other modules |
 | Command | A public message: each host can send it |
 | Request | An internal message with a response: only code in the app can send it |
+| Response | The data that the handler of a command or a request gives back. Its marker is `IResponse` |
 | Integration event | An internal message with no response. It says what occurred, and each of its handlers runs |
 | Public message | A request or an event of a slice, and the response of the request. Other features can use it |
 | Presenter | The state that a view shows, and the operations that the view can start |

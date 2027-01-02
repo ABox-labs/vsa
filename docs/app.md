@@ -135,6 +135,13 @@ For another store, implement `IRepository`.
   Result sent = await bus.Send(new NoteCreated(note.Id), envelope.Cancellation);
   ```
 
+- The response of a command is a record that implements `IResponse`. If a command has no response, use `Unit`:
+
+  ```csharp
+  public sealed record CreateNoteResponse(Guid Id): IResponse;
+  ```
+
+- The response of a request can be each type, for example `int`. If it is a type of the feature, implement `IResponse`, so that the rules examine it.
 - Put a message in the slice that owns it. The handlers and hooks of another feature can use its requests and events, and no other part of the slice.
 - The key of a command is its name on each host. Give it the feature and the slice:
 
@@ -209,10 +216,10 @@ A view shows presenters, and it uses one view technology. VSA has no view code: 
 | `Infrastructure` | `Slices`, `Slices/Shared`, `Presenters`, `Handlers` |
 | `Slices`, `Slices/Shared` | `Presenters` |
 | `Slices`, `Presenters` | A handler class of a slice. Send its message |
-| `Presenters`, a message | The slices of another feature, also their requests and events |
+| `Presenters`, a message, a response | The slices of another feature, also their requests and events |
 | `Slices/Shared` | The slices |
 | `Slices/Shared`, `Presenters`, `Contracts` | The private `Domain`, `Infrastructure`, `Handlers` |
-| A message | The private `Domain`, `Infrastructure` |
+| A message, a response | The private `Domain`, `Infrastructure` |
 | A validator | `Infrastructure`, and the other slices |
 | `Views` | The private `Domain`, `Infrastructure`, `Slices`, `Slices/Shared` |
 | A feature or a plugin | `Views` |
@@ -226,13 +233,14 @@ A feature or a plugin has no other folders than the ones in the structure. `Doma
 | A plugin | One installer, and no other type directly in its folder |
 | A slice | One handler or one hook. Validators do not count |
 | A type in `Domain/Shared` | No field, property or event that can change |
-| A command | The kind `record` |
+| A command, a response | The kind `record` |
+| A command | A response that implements `IResponse`, or `Unit` |
 | A command or a request in a slice | One handler, in the same slice |
 | The handler of a command or a request in a feature | Its message in the same slice |
 | A hook | A name that ends with `Hook` |
 
 - No rule counts the handlers of a message that is not in a slice, for example in a plugin. Put a message that a package handles there, for example a browser request of `ABox.Vsa.Blazor` in `Presenters`.
-- A response is a type that a request names as its type argument. If a response contains other types of the feature, put them in `Domain/Shared`.
+- In these tables, a response is a type that implements `IResponse`. If a response contains other types of the feature, put them in `Domain/Shared`.
 
 An event can have many handlers. Each one goes in its own slice, also in another feature. A slice can own a command and its event, but the handler of the event goes in another slice. `Slices/Shared` is not a slice, so it needs no handler.
 

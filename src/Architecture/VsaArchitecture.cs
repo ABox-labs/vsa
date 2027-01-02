@@ -49,7 +49,8 @@ public class VsaArchitecture: Architecture
         ruleBook.For<Slice>().Except<IValidator>().Has<IBehaviour>(One);
         ruleBook.For(typeof(Message<>), !Abstract).Under<Slice>().IsGenericArgumentOf<IHandler>(One);
         ruleBook.For<IHandler>().Under<Feature>().HasGenericArgument(typeof(Message<>), Optional).InSame<Slice>();
-        ruleBook.For<ICommand>().Are(Record);
+        ruleBook.For(typeof(Command<>), !Abstract).HasGenericArgument<IResponse>(One).Or<Unit>(One);
+        ruleBook.For<ICommand>().Or<IResponse>().Are(Record);
         ruleBook.For<IBeforeHook>().Or<IAfterHook>().NameEndsWith("Hook");
 
         ruleBook.For<Feature>().Denies<Feature>().InOther<Feature>().Except<SharedDomain>().And<IntegrationEvent>().And(typeof(Request<>)).ExceptGenericArgumentOf(typeof(Request<>));
@@ -65,10 +66,10 @@ public class VsaArchitecture: Architecture
         ruleBook.For<Infrastructure>().Denies<Slice>().And<SharedSlice>().And<Presenters>().And<Handlers>();
         ruleBook.For<Slice>().Or<SharedSlice>().Denies<Presenters>();
         ruleBook.For<Slice>().Or<Presenters>().Denies<IHandler>().Under<Slice>();
-        ruleBook.For<Presenters>().Or<IMessage>().Denies<Slice>().InOther<Feature>();
+        ruleBook.For<Presenters>().Or<IMessage>().Or<IResponse>().Denies<Slice>().InOther<Feature>();
         ruleBook.For<SharedSlice>().Denies<Slice>();
         ruleBook.For<SharedSlice>().Or<Presenters>().Or<Contracts>().Denies<Domain>(Direct).And<Infrastructure>().And<Handlers>();
-        ruleBook.For<IMessage>().Denies<Domain>(Direct).And<Infrastructure>();
+        ruleBook.For<IMessage>().Or<IResponse>().Denies<Domain>(Direct).And<Infrastructure>();
         ruleBook.For<IValidator>().Denies<Infrastructure>();
         ruleBook.For<IValidator>().Denies<Slice>().InOther<Slice>();
         ruleBook.For<Views>().Denies<Domain>(Direct).And<Infrastructure>().And<Slice>().And<SharedSlice>();
