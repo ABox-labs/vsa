@@ -179,6 +179,7 @@ public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCr
 ```
 
 - The app detects each presenter. Each scope has its own instance.
+- Do not send an event from a presenter: send a command, and its handler sends the event. No rule finds this.
 - `Run` sets `Busy` and `Error` of an `OpState`, and tells the view.
 - End a handler with `Show()`, so that the view shows the change.
 - An event reaches only the handlers and presenters in the scope of the sender. For example, an event of one browser tab does not reach the presenters of another tab.
