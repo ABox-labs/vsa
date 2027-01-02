@@ -122,8 +122,8 @@ For another store, implement `IRepository`.
 
 | Base record | Sender | Handlers |
 |---|---|---|
-| `Command<T>` | A host, or code in the app | One, and it gives a response |
-| `Request<T>` | Code in the app | One, and it gives a response |
+| `Command<T>` | A host or a presenter | One, and it gives a response |
+| `Request<T>` | A handler or a hook | One, and it gives a response |
 | `IntegrationEvent` | Code in the app | One or more, with no response |
 
 - A handler derives from `Handler<TMessage, TResponse>`. The handler of an event derives from `Handler<TMessage>`.
@@ -216,6 +216,8 @@ A view shows presenters, and it uses one view technology. VSA has no view code: 
 | `Infrastructure` | `Slices`, `Slices/Shared`, `Presenters`, `Handlers` |
 | `Slices`, `Slices/Shared` | `Presenters` |
 | `Slices`, `Presenters` | A handler class of a slice. Send its message |
+| A handler | The commands of another slice |
+| `Presenters` | The requests of a slice |
 | `Presenters`, a message, a response | The slices of another feature, also their requests and events |
 | `Slices/Shared` | The slices |
 | `Slices/Shared`, `Presenters`, `Contracts` | The private `Domain`, `Infrastructure`, `Handlers` |
