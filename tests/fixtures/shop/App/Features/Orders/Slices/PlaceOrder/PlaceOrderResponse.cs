@@ -1,3 +1,5 @@
+using ABox.Vsa.Messages;
+
 namespace Shop.App.Features.Orders.Slices.PlaceOrder;
 
-public sealed record PlaceOrderResponse(int Number);
+public sealed record PlaceOrderResponse(int Number): IResponse;

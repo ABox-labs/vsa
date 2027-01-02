@@ -1,3 +1,0 @@
-[*]
-umpire.architecture = VsaArchitecture
-umpire.architecture.default_unplaced_type = denied

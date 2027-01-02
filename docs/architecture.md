@@ -18,8 +18,8 @@ src/Kernel/                    src/Architecture/
   VsaInstaller                   VsaArchitecture
   Domain/                        Concepts/   Feature, Plugin, Slice, Domain, SharedDomain,
   Infrastructure/                            Infrastructure, Presenters, Contracts, Handlers,
-                                             PublicMessage, SharedSlice, Views
-  Messages/                      Messages/   the evaluators of VSA and their steps
+                                             SharedSlice, Views
+  Messages/
   Presenters/
 ```
 
@@ -33,7 +33,6 @@ src/Kernel/                    src/Architecture/
 - A concern is one part of VSA, for example `Domain` or `Infrastructure`.
 - If concern A uses concern B, B does not use A.
 - The folders of a test project are the concerns of its project.
-- An evaluator of VSA has a code that starts with `VSA`, and a step in `MessageSteps`.
 - A rule is inline in `VsaArchitecture`. Do not put rules in a static helper class.
 - The root of an app is an option, not a concept. `VsaArchitecture` gives the default `App`.
 - `DefinePlacement` and `DefineRules` of `VsaArchitecture` stay `virtual`. A derived class calls `base` to keep the VSA part.
@@ -76,7 +75,6 @@ When you add a project, add its row to `docs/map.md`.
 |---|---|
 | A type that an app uses at run time | The folder of its concern in `src/Kernel/` |
 | A type that needs Blazor | `ABox-labs/vsa-blazor` |
-| A check that Umpire does not have, and that only VSA needs | `src/Architecture/Messages/` |
 | A folder of an app | `src/Architecture/Concepts/` and `DefinePlacement` |
 | A denied use | `DefineRules` in `VsaArchitecture` |
 | A kind of message that only a VSA app has | `src/Kernel/Messages/` |

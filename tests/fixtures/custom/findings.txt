@@ -1,2 +1,2 @@
 App/Features/Cart/Domain/CartRules.cs(5,32): error UMP001: Domain type 'CartRules' uses Infrastructure type 'CartStore', and Domain denies Infrastructure. Fix: remove the use of 'CartStore' from 'CartRules'.
-App/Features/Cart/Slices/Checkout/CheckoutCommand.cs(6,38): error UMP001: Slice type 'CheckoutCommand' uses Infrastructure type 'CartStore', and Slice denies Infrastructure. Fix: remove the use of 'CartStore' from 'CheckoutCommand'.
+App/Features/Cart/Slices/Checkout/CheckoutHandler.cs(11,12): error UMP001: Slice type 'CheckoutHandler' uses Infrastructure type 'CartStore', and Slice denies Infrastructure. Fix: remove the use of 'CartStore' from 'CheckoutHandler'.
