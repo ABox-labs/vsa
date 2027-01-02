@@ -27,6 +27,8 @@ This document gives the one term for each concept of VSA. Read it before you nam
 | Layer | A folder with one kind of code in a module, for example `Domain` |
 | Shared domain | The part of a domain that other modules can use: `Domain/Shared` |
 | Contracts | The messages and interfaces that a plugin gives to other modules |
+| Model | The objects of a plugin that can change and that other modules use directly: `Model` |
+| Content | The concrete items that an app adds to a base type of a feature or a plugin, for example `Goblin` for `Monster` |
 | Command | A public message: each host can send it |
 | Request | An internal message with a response: only code in the app can send it |
 | Response | The data that the handler of a command or a request gives back. Its marker is `IResponse` |

@@ -39,6 +39,7 @@ public class VsaArchitecture: Architecture
         Placement plugin = placement.AddGroup<Plugin>(Closed);
         plugin.Add<Installer>(One);
         plugin.Add<Domain>().Add<SharedDomain>();
+        plugin.Add<Model>();
         plugin.Add<Infrastructure>();
         plugin.Add<Contracts>();
         plugin.Add<Handlers>();
@@ -54,14 +55,15 @@ public class VsaArchitecture: Architecture
         ruleBook.For<IBeforeHook>().Or<IAfterHook>().NameEndsWith("Hook");
 
         ruleBook.For<Feature>().Denies<Feature>().InOther<Feature>().Except<SharedDomain>().And<IntegrationEvent>().And(typeof(Request<>)).ExceptGenericArgumentOf(typeof(Request<>));
-        ruleBook.For<Feature>().Denies<Plugin>().Except<Contracts>().And<Handlers>().And<SharedDomain>();
-        ruleBook.For<Plugin>().Denies<Plugin>().InOther<Plugin>().Except<Contracts>().And<Handlers>().And<SharedDomain>();
-        ruleBook.For<Plugin>().Denies<Feature>();
+        ruleBook.For<Feature>().Denies<Plugin>().Except<Contracts>().And<Handlers>().And<SharedDomain>().And<Model>();
+        ruleBook.For<Plugin>().Denies<Plugin>().InOther<Plugin>().Except<Contracts>().And<Handlers>().And<SharedDomain>().And<Model>();
+        ruleBook.For<Plugin>().Denies<Feature>().And<ICommand>();
         ruleBook.For<Feature>().Or<Plugin>().Denies<Views>();
-        ruleBook.For<Domain>().Or<Infrastructure>().Or<Slice>().Or<SharedSlice>().Or<Presenters>().Or<Contracts>().Or<Handlers>().Denies<Installer>();
+        ruleBook.For<Domain>().Or<Infrastructure>().Or<Slice>().Or<SharedSlice>().Or<Presenters>().Or<Contracts>().Or<Handlers>().Or<Model>().Denies<Installer>();
 
-        ruleBook.For<Domain>().Denies<Infrastructure>().And<Slice>().And<SharedSlice>().And<Presenters>().And<Contracts>().And<Handlers>().And<IMessage>().And<IBus>();
-        ruleBook.For<SharedDomain>().Denies<Domain>(Direct);
+        ruleBook.For<Domain>().Or<Model>().Denies<Infrastructure>().And<Slice>().And<SharedSlice>().And<Presenters>().And<Contracts>().And<Handlers>().And<IMessage>().And<IBus>();
+        ruleBook.For<SharedDomain>().Denies<Domain>(Direct).And<Model>();
+        ruleBook.For<Model>().Denies<Domain>(Direct);
         ruleBook.For<SharedDomain>().Are(Immutable);
         ruleBook.For<Infrastructure>().Denies<Slice>().And<SharedSlice>().And<Presenters>().And<Handlers>();
         ruleBook.For<Slice>().Or<SharedSlice>().Denies<Presenters>();
@@ -70,11 +72,11 @@ public class VsaArchitecture: Architecture
         ruleBook.For<Presenters>().Denies(typeof(Request<>)).Under<Slice>();
         ruleBook.For<Presenters>().Or<IMessage>().Or<IResponse>().Denies<Slice>().InOther<Feature>();
         ruleBook.For<SharedSlice>().Denies<Slice>();
-        ruleBook.For<SharedSlice>().Or<Presenters>().Or<Contracts>().Denies<Domain>(Direct).And<Infrastructure>().And<Handlers>();
-        ruleBook.For<IMessage>().Or<IResponse>().Denies<Domain>(Direct).And<Infrastructure>();
+        ruleBook.For<SharedSlice>().Or<Presenters>().Or<Contracts>().Denies<Domain>(Direct).And<Model>().And<Infrastructure>().And<Handlers>();
+        ruleBook.For<IMessage>().Or<IResponse>().Denies<Domain>(Direct).And<Model>().And<Infrastructure>();
         ruleBook.For<IValidator>().Denies<Infrastructure>();
         ruleBook.For<IValidator>().Denies<Slice>().InOther<Slice>();
-        ruleBook.For<Views>().Denies<Domain>(Direct).And<Infrastructure>().And<Slice>().And<SharedSlice>();
+        ruleBook.For<Views>().Denies<Domain>(Direct).And<Model>().And<Infrastructure>().And<Slice>().And<SharedSlice>();
 
         ruleBook.For<Feature>().Denies<IBehaviour>().Except<IHandler>().And<Presenter>().And<IValidator>().And<IBeforeHook>().And<IAfterHook>();
         ruleBook.For<Feature>().Denies<PipelineBuilder>();

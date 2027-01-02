@@ -18,10 +18,11 @@ public sealed class VsaArchitectureTests
         Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
     }
 
-    [Test]
-    public async Task Sample_has_no_findings_and_each_type_has_a_concept()
+    [TestCase("Notes")]
+    [TestCase("Game")]
+    public async Task Sample_has_no_findings_and_each_type_has_a_concept(string name)
     {
-        Report report = await new Validator().Validate(FullPath("samples/Notes"));
+        Report report = await new Validator().Validate(FullPath($"samples/{name}"));
 
         using(Assert.EnterMultipleScope())
         {

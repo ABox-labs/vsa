@@ -1,6 +1,6 @@
 # App guide
 
-This document gives the structure of a VSA app, how to make one, and the rules that Umpire checks. Read it before you make an app or change a rule. The full example is `samples/Notes`.
+This document gives the structure of a VSA app, how to make one, and the rules that Umpire checks. Read it before you make an app or change a rule. The full example is `samples/Notes`. `samples/Game` shows a plugin with a `Model`.
 
 ## Structure
 
@@ -17,7 +17,9 @@ App/
   Plugins/<Plugin>/
     <Plugin>Installer.cs         registers the services of the plugin
     Contracts/  Handlers/        what other modules can use
+    Model/                       objects that can change, and that other modules use directly
     Domain/  Infrastructure/     private to the plugin
+    Domain/Shared/               other modules can use it
   Views/                         the components that show presenters
 ```
 
@@ -209,11 +211,12 @@ A view shows presenters, and it uses one view technology. VSA has no view code: 
 | A feature | The private `Domain`, the `Infrastructure`, the `Presenters`, `Slices/Shared` and the installer of another feature |
 | A feature | The slices of another feature, except its requests, their responses and its events |
 | A feature | The `Infrastructure`, the private `Domain` and the installer of a plugin |
-| A plugin | A feature |
+| A plugin | A feature, and a command |
 | A plugin | The same private parts of another plugin |
 | A folder of a feature or a plugin | An installer, also the one of its own module |
-| `Domain` | `Infrastructure`, `Slices`, `Slices/Shared`, `Presenters`, `Contracts`, `Handlers`, messages and `IBus` |
-| `Domain/Shared` | The other types of `Domain` |
+| `Domain`, `Model` | `Infrastructure`, `Slices`, `Slices/Shared`, `Presenters`, `Contracts`, `Handlers`, messages and `IBus` |
+| `Domain/Shared` | The other types of `Domain`, and a `Model` |
+| `Model` | The private `Domain` |
 | `Infrastructure` | `Slices`, `Slices/Shared`, `Presenters`, `Handlers` |
 | `Slices`, `Slices/Shared` | `Presenters` |
 | `Slices`, `Presenters` | A handler class of a slice. Send its message |
@@ -221,14 +224,14 @@ A view shows presenters, and it uses one view technology. VSA has no view code: 
 | `Presenters` | The requests of a slice |
 | `Presenters`, a message, a response | The slices of another feature, also their requests and events |
 | `Slices/Shared` | The slices |
-| `Slices/Shared`, `Presenters`, `Contracts` | The private `Domain`, `Infrastructure`, `Handlers` |
-| A message, a response | The private `Domain`, `Infrastructure` |
+| `Slices/Shared`, `Presenters`, `Contracts` | The private `Domain`, a `Model`, `Infrastructure`, `Handlers` |
+| A message, a response | The private `Domain`, a `Model`, `Infrastructure` |
 | A validator | `Infrastructure`, and the other slices |
-| `Views` | The private `Domain`, `Infrastructure`, `Slices`, `Slices/Shared` |
+| `Views` | The private `Domain`, a `Model`, `Infrastructure`, `Slices`, `Slices/Shared` |
 | A feature or a plugin | `Views` |
 | A feature | A pipeline or a behavior of its own. A handler, a presenter, a validator and a hook are permitted |
 
-A feature or a plugin has no other folders than the ones in the structure. `Domain`, `Domain/Shared`, `Slices/Shared`, `Infrastructure`, `Presenters`, `Contracts`, `Handlers` and `Views` can have subfolders, for example `Domain/Prices/`.
+A feature or a plugin has no other folders than the ones in the structure. `Domain`, `Domain/Shared`, `Slices/Shared`, `Infrastructure`, `Presenters`, `Contracts`, `Handlers`, `Model` and `Views` can have subfolders, for example `Domain/Prices/`.
 
 | Part | Must have |
 |---|---|
@@ -277,5 +280,7 @@ Override `DefinePlacement` in the same way to add or replace folders. Other feat
 - Umpire has no rule for internal access.
 - A slice can have subfolders. No rule examines them.
 - The rules for views apply only to the folder `Views/` in the root of the app, for example `App/Views/`.
+- No rule finds two plugins that use each other.
+- No rule finds a feature that calls a method of a `Model` when a request of the plugin is necessary.
 - An event with no handler gives the error `message.no_handler`.
 - The kernel has no settings for a feature and no test helpers.

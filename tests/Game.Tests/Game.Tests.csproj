@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="ABox.Composition.Microsoft" />
+    <ProjectReference Include="../../samples/Game/Game.csproj" />
+  </ItemGroup>
+</Project>
