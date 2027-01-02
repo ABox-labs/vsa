@@ -122,8 +122,8 @@ For another store, implement `IRepository`.
 
 | Base record | Sender | Handlers |
 |---|---|---|
-| `Command<T>` | A host, or code in the app | One, and it gives a response |
-| `Request<T>` | Code in the app | One, and it gives a response |
+| `Command<T>` | A host or a presenter | One, and it gives a response |
+| `Request<T>` | A handler or a hook | One, and it gives a response |
 | `IntegrationEvent` | Code in the app | One or more, with no response |
 
 - A handler derives from `Handler<TMessage, TResponse>`. The handler of an event derives from `Handler<TMessage>`.
@@ -135,7 +135,14 @@ For another store, implement `IRepository`.
   Result sent = await bus.Send(new NoteCreated(note.Id), envelope.Cancellation);
   ```
 
-- Put a message in the slice that owns it. Another feature uses only the requests and the events of a feature.
+- The response of a command is a record that implements `IResponse`. If a command has no response, use `Unit`:
+
+  ```csharp
+  public sealed record CreateNoteResponse(Guid Id): IResponse;
+  ```
+
+- The response of a request can be each type, for example `int`. If it is a type of the feature, implement `IResponse`, so that the rules examine it.
+- Put a message in the slice that owns it. The handlers and hooks of another feature can use its requests and events, and no other part of the slice.
 - The key of a command is its name on each host. Give it the feature and the slice:
 
   ```csharp
@@ -172,6 +179,7 @@ public sealed class NotebookPresenter(IBus bus): Presenter(bus), IHandler<NoteCr
 ```
 
 - The app detects each presenter. Each scope has its own instance.
+- Do not send an event from a presenter: send a command, and its handler sends the event. No rule finds this.
 - `Run` sets `Busy` and `Error` of an `OpState`, and tells the view.
 - End a handler with `Show()`, so that the view shows the change.
 - An event reaches only the handlers and presenters in the scope of the sender. For example, an event of one browser tab does not reach the presenters of another tab.
@@ -204,13 +212,21 @@ A view shows presenters, and it uses one view technology. VSA has no view code: 
 | A plugin | A feature |
 | A plugin | The same private parts of another plugin |
 | A folder of a feature or a plugin | An installer, also the one of its own module |
-| `Domain` | `Infrastructure`, `Slices`, `Slices/Shared`, `Presenters`, `Contracts`, `Handlers` |
+| `Domain` | `Infrastructure`, `Slices`, `Slices/Shared`, `Presenters`, `Contracts`, `Handlers`, messages and `IBus` |
 | `Domain/Shared` | The other types of `Domain` |
 | `Infrastructure` | `Slices`, `Slices/Shared`, `Presenters`, `Handlers` |
 | `Slices`, `Slices/Shared` | `Presenters` |
-| `Presenters`, `Contracts` | The private `Domain`, `Infrastructure`, `Handlers` |
-| `Views` | The private `Domain`, `Infrastructure` |
-| A feature | A pipeline or a behavior of its own. A handler and a presenter are permitted |
+| `Slices`, `Presenters` | A handler class of a slice. Send its message |
+| A handler | The commands of another slice |
+| `Presenters` | The requests of a slice |
+| `Presenters`, a message, a response | The slices of another feature, also their requests and events |
+| `Slices/Shared` | The slices |
+| `Slices/Shared`, `Presenters`, `Contracts` | The private `Domain`, `Infrastructure`, `Handlers` |
+| A message, a response | The private `Domain`, `Infrastructure` |
+| A validator | `Infrastructure`, and the other slices |
+| `Views` | The private `Domain`, `Infrastructure`, `Slices`, `Slices/Shared` |
+| A feature or a plugin | `Views` |
+| A feature | A pipeline or a behavior of its own. A handler, a presenter, a validator and a hook are permitted |
 
 A feature or a plugin has no other folders than the ones in the structure. `Domain`, `Domain/Shared`, `Slices/Shared`, `Infrastructure`, `Presenters`, `Contracts`, `Handlers` and `Views` can have subfolders, for example `Domain/Prices/`.
 
@@ -218,23 +234,32 @@ A feature or a plugin has no other folders than the ones in the structure. `Doma
 |---|---|
 | A feature | One installer at most, and no other type directly in its folder |
 | A plugin | One installer, and no other type directly in its folder |
-| A slice | One handler or more, all for one kind of message: commands, requests or events |
+| A slice | One handler or one hook. Validators do not count |
 | A type in `Domain/Shared` | No field, property or event that can change |
-| A command | The kind `record` |
-| A command or a request | One handler, in the slice of the message |
+| A command, a response | The kind `record` |
+| A command | A response that implements `IResponse`, or `Unit` |
+| A command or a request in a slice | One handler, in the same slice |
+| The handler of a command or a request in a feature | Its message in the same slice |
+| A hook | A name that ends with `Hook` |
 
-- The rule for the number of handlers skips a message that a package handles, for example a browser request of `ABox.Vsa.Blazor`.
-- A response is the response type of a request in the same namespace. If a response contains other types of the feature, put them in `Domain/Shared`.
+- No rule counts the handlers of a message that is not in a slice, for example in a plugin. Put a message that a package handles there, for example a browser request of `ABox.Vsa.Blazor` in `Presenters`.
+- In these tables, a response is a type that implements `IResponse`. If a response contains other types of the feature, put them in `Domain/Shared`.
 
-A slice can own a command and its event, but the handler of the event goes in another slice. `Slices/Shared` is not a slice, so it needs no handler.
+An event can have many handlers. Each one goes in its own slice, also in another feature. A slice can own a command and its event, but the handler of the event goes in another slice. `Slices/Shared` is not a slice, so it needs no handler.
 
-A type outside `Features/`, `Plugins/` and `Views/` gets no check. To get a finding for it, add this line to `.umpireconfig`: `umpire.architecture.default_unplaced_type = denied`.
+A type outside `Features/`, `Plugins/` and `Views/` gets no check. To get a finding for it, add this line to `.umpireconfig`: `umpire.architecture.default_unplaced_type = denied`. With this line, a type in a subfolder such as `Domain/Prices/` also gives a finding.
 
 ## Add rules of your own
 
 Derive a class from `VsaArchitecture`, and put its name in `.umpireconfig`. Call `base` to keep the VSA rules.
 
 ```csharp
+using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Relations.Steps;
+using ABox.Umpire.Architectures.Rules;
+using ABox.Vsa.Rules;
+using ABox.Vsa.Rules.Concepts;
+
 public sealed class ShopArchitecture: VsaArchitecture
 {
     protected override void DefineRules(RuleBook ruleBook)
